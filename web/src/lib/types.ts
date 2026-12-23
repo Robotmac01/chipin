@@ -1,0 +1,71 @@
+import type { ZamaSDK } from '@zama-fhe/sdk';
+import type { Abi, Address, Hex, TransactionReceipt } from 'viem';
+
+export type Status = 'open' | 'checking' | 'paying' | 'paid' | 'cancelled';
+
+export interface Bill {
+  id: number;
+  title: string;
+  youOrganise: boolean;
+  payee: string;
+  status: Status;
+  checks: number;
+  deadline: number;
+  people: { address: string; name: string; you: boolean }[];
+  joined: boolean;
+  invited: boolean;
+}
+
+/** Cents. Only you can decrypt these. */
+export interface Mine {
+  total: number | null;
+  limit: number;
+  share: number | null;
+}
+
+export interface NewBill { title: string; total: number; payee: string; window: number }
+
+export type Step = 'Working out the split' | 'Checking the answer' | 'Paying the bill';
+
+/** What the photo and pot features need from the connected wallet. */
+export interface Kit {
+  me: Address;
+  sdk: ZamaSDK;
+  /** Tries the call first, sends it with a tested amount of gas, and waits for the network. */
+  tx(address: Address, abi: Abi, functionName: string, args: readonly unknown[], bill?: number): Promise<TransactionReceipt>;
+  balance(): Promise<number>;
+  /** Lets a contract collect only when you act, until the time given. */
+  allow(spender: Address, until: number): Promise<void>;
+  ready(): Promise<void>;
+  /** Sends a transaction that puts a contract on the network. */
+  deploy(data: Hex): Promise<void>;
+  changed(): void;
+}
+
+export interface Api {
+  account: string;
+  kit: Kit;
+  /** Fetches the encryption files early, so the first tap is quick. */
+  prepare(): Promise<void>;
+  list(): Promise<Bill[]>;
+  get(id: number): Promise<Bill>;
+  mine(id: number): Promise<Mine>;
+  balance(): Promise<number>;
+  addTestMoney(): Promise<void>;
+  /** Sends test dollars to a friend. The amount is encrypted. Returns the transaction. */
+  send(to: string, cents: number): Promise<string>;
+  create(bill: NewBill, onStep?: (text: string) => void): Promise<number>;
+  chipIn(id: number, cents: number): Promise<void>;
+  leave(id: number): Promise<void>;
+  cancel(id: number): Promise<void>;
+  rescue(id: number): Promise<void>;
+  /** Runs whatever is left to do. Returns false when the limits do not cover the bill. */
+  split(id: number, onStep: (step: Step) => void): Promise<boolean>;
+  inviteLink(id: number): string | null;
+  subscribe(listener: () => void): () => void;
+}
+
+export const MAX_PEOPLE = 6;
+export const MIN_PEOPLE = 3;
+export const MAX_CHECKS = 3;
+export const RESCUE_DELAY = 3 * 86400;

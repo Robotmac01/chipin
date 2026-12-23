@@ -1,0 +1,16 @@
+node_modules/
+dist/
+artifacts/
+cache/
+types/
+.env
+.env.*
+!.env.example
+ignition/deployments/
+fhevmTemp/
+hardhat.local.config.ts
+web/src/gen/
+web/public/photos/
+web/public/video/
+web/public/*.png
+.DS_Store

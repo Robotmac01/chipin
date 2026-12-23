@@ -1,0 +1,109 @@
+# Chip In
+
+Split the bill by what each person can afford. Everyone sets a secret limit, the bill gets paid, and nobody finds out who paid less.
+
+**Live:** https://chipin-bills.vercel.app
+**Track:** BNB Privacy Hackathon, Zama track (Confidential Onchain Finance), BNB Smart Chain testnet
+
+## Check it yourself first
+
+| What | Where |
+| --- | --- |
+| Read any bill as a stranger, no wallet needed | https://chipin-bills.vercel.app/#proof |
+| Run real encryption against the contract, free | https://chipin-bills.vercel.app/#check |
+| Contract | [`0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE`](https://testnet.bscscan.com/address/0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE) |
+
+The proof page asks Zama's access list, live, who may open each stored number.
+
+## For judges: five steps
+
+1. Open [the proof page](https://chipin-bills.vercel.app/#proof). It reads the newest bill and shows who can open what.
+2. Connect a wallet on BNB testnet and choose **Add $500** for test dollars.
+3. Start a bill and open its link from two more wallets. Each sets a limit.
+4. Split it. The payee gets the exact total and each person gets their change.
+5. Open the proof page again. The limits and shares are still closed.
+
+## The problem
+
+An even split hurts whoever has least, and saying so out loud is embarrassing. A fair split needs everyone's limit. If limits were public, nobody would enter a true one, so the product cannot exist without encryption.
+
+## What it does
+
+| Feature | What stays secret | Code |
+| --- | --- | --- |
+| Bills | Each limit, each share, and the total from outsiders | [`ChipIn.sol`](contracts/contracts/ChipIn.sol) |
+| Pots | Every gift, even from the person who receives the money | [`Pots.sol`](contracts/contracts/Pots.sol) |
+| Faces | Your name and photo, except from people on your bills | [`Faces.sol`](contracts/contracts/Faces.sol) |
+| Send and request | The amount | [`live.ts`](web/src/lib/live.ts) |
+| Overview, records, alerts | Opened on your device only | [`history.ts`](web/src/lib/history.ts), [`vault.ts`](web/src/lib/vault.ts) |
+
+## How Zama is used
+
+Encryption is the product here, not an addition to it.
+
+- **The split runs on encrypted numbers.** `_split` in `ChipIn.sol` finds the level where the sum of `min(limit, level)` equals the total, exact to the cent, for up to six people in one transaction.
+- **One bit becomes public:** covered or not. The contract accepts it only with Zama's proof (`FHE.checkSignatures`).
+- **Pots add up gifts nobody can read.** With a goal, the only public answer is yes or no.
+- **Faces use Zama as a key safe.** A photo is sealed with a random AES key on the device. The key is stored as `euint128`, and the access list decides who may open it. No server is involved.
+- **Money is cUSDC (ERC-7984),** so balances and transfers are encrypted too.
+
+## How BNB Chain is used
+
+The contracts run on BNB Smart Chain testnet. There is no server or database: the site is static files, and everything else is on the chain or on your device. Contract addresses come from CREATE2 over the exact code, so the browser can check that the deployed code is this code.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Device
+    A[Limit, gift or photo key] --> B[Encrypt with Zama SDK]
+  end
+  B --> C[ChipIn, Pots, Faces on BNB testnet]
+  C <--> D[cUSDC, ERC-7984]
+  C -->|covered? yes or no| E[Zama key network]
+  E -->|signed answer| C
+  E -->|only your own numbers| A
+```
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## What is finished and what is not
+
+| | State |
+| --- | --- |
+| Bills contract | Live on BNB testnet |
+| Pots and Faces contracts | Tested locally. Each goes live at its fixed address when the first person uses it. The proof page shows the current state |
+| Full bill with three real wallets | See [docs/SUBMISSION.md](docs/SUBMISSION.md) |
+| Independent audit | None. Test money only |
+
+Known limits are in [SECURITY.md](SECURITY.md).
+
+## Run it
+
+Needs Node 22 or later. There are no keys or settings to add.
+
+```sh
+cd contracts && npm install && npm test
+cd ../web && npm install && npm test && npm run dev
+```
+
+## Tests
+
+24 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 24 site tests cover the split rule, records, alerts, backup and photo sealing.
+
+## Layout
+
+```
+contracts/contracts/   ChipIn.sol, Pots.sol, Faces.sol
+contracts/test/        contract tests
+web/src/lib/           wallet, encryption, proofs, sealing
+web/src/pages/         screens
+web/scripts/           compiles the contracts and prepares media
+docs/                  architecture, demo script, submission
+```
+
+## Credits
+
+Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Film by cottonbro studio on Pexels. Photos from Unsplash, credited on the Terms page.
+
+MIT License.

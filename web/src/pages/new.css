@@ -1,0 +1,1 @@
+.times { display: grid; grid-template-columns: repeat(4, 1fr); } .times button { padding-inline: 4px; }

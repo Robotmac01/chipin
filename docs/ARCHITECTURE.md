@@ -1,0 +1,35 @@
+# Architecture
+
+## What runs where
+
+| Part | Runs on | Can see |
+| --- | --- | --- |
+| Web app | Your browser | Your own numbers, after you sign |
+| ChipIn, Pots, Faces | BNB Smart Chain testnet | Encrypted handles only |
+| Encrypted arithmetic | Zama coprocessor | Ciphertexts only |
+| Decryption | Zama key network | Opens a value only for addresses on its access list |
+| Hosting | Vercel, static files | No user data beyond ordinary request logs |
+
+## A bill
+
+1. `createBill` stores an encrypted total, a fixed payee and the address of a one-time invite key.
+2. `chipIn` checks an EIP-712 signature by the invite key over this bill and this wallet, pulls the limit in cUSDC, and counts it only if the tokens arrived.
+3. `checkBill` computes every share at once and marks one bit for public decryption.
+4. `confirm` takes that bit with Zama's proof. Yes moves to paying and lets each person open their own share. No reopens the bill.
+5. `payOut` pays the payee first, then returns each person's change.
+
+## A pot
+
+`give` adds an encrypted gift to an encrypted sum. With a goal, `check` and `confirm` publish yes or no. `payOut` sends the sum and lets only the payee open it. `takeBack` works until the check starts, and again after cancelling.
+
+## A face
+
+1. The browser crops the photo, removes metadata and shrinks it below 7 KB.
+2. It seals name and photo with AES-GCM under a random 128-bit key.
+3. `save` stores the sealed bytes as contract code, which is far cheaper than storage slots, and the key as `euint128`.
+4. `introduce(billId)` lets everyone on a bill open everyone else's key. Only someone on the bill can call it.
+5. Other browsers read the sealed bytes, ask Zama for the key, and open the photo locally.
+
+## Addresses
+
+`web/scripts/prepare.mjs` compiles each contract with fixed settings and derives its CREATE2 address. Changing one character of a contract changes its address. The same step feeds the proof page.

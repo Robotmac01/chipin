@@ -1,0 +1,54 @@
+# Security
+
+Chip In has not had an independent audit. Use test money only.
+
+## Guarantees
+
+- Funds leave only to the bill's fixed payee or to the person who locked them.
+- No owner, upgrade, pause or fee.
+- The payee is paid before refunds. Each refund is independent, so one blocked account cannot trap the rest.
+- Limits count only the tokens that arrived.
+- The public answer is accepted only with a valid proof from Zama's key network.
+- State-changing calls are guarded against reentry.
+- Anyone can unlock an unfinished bill three days after its deadline. This also covers a payee who cannot receive.
+
+## Invites
+
+Each bill has a one-time invite key. Joining needs a signature from it tied to the bill, contract, chain and joining wallet, so a copied signature is useless to another wallet. Anyone holding the link can join while there is room, so share it privately. The key sits in the URL fragment, which browsers do not send to servers. The site removes it from the address bar and stores it in the browser.
+
+## What can be inferred
+
+- Each failed check reveals that the limits were too low. Checks are capped at three.
+- Someone paying above an even share knows somebody paid less, not who.
+- If everyone else on a bill colludes, they can work out the remaining share.
+- Wrapping public USDC into cUSDC shows the wrapped amount.
+- People can enter a lower limit than they can afford. The contract cannot tell.
+
+## Pots
+
+- Gifts are capped so the encrypted sum cannot wrap, and count only when the tokens arrive.
+- A pot with a goal cannot pay out without a proven yes. Checks are capped at three.
+- The payee learns the sum. If everyone else in a pot colludes with the payee, they can work out the last gift.
+- The goal and the list of givers are public.
+
+## Faces
+
+- Sealing is AES-GCM with a fresh key for each save. A changed byte is refused.
+- Only someone on a bill can introduce that bill's people, and joining needs a personal invite.
+- Taking a photo down cannot erase the chain's history or a copy someone already opened.
+- Opened bytes come from other people, so the site shows them only if they are a real WebP or JPEG.
+
+## Website
+
+`web/vercel.json` sets a strict content security policy, HSTS, framing denial and no referrer. No analytics, cookies or third-party scripts. Bill names are always shown as text.
+
+## Checks run
+
+- 24 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
+- Six people on one bill, inside Zama's per-transaction limits
+- Solhint: no errors. `npm audit`: no known issues in production packages at the time of writing
+- Slither: partial. It could not parse two signature functions. Its findings were reviewed and judged false alarms or intended behaviour
+
+## Not checked yet
+
+A full bill, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer. Slither has not been run on Pots or Faces.

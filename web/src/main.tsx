@@ -1,0 +1,85 @@
+import '@fontsource-variable/schibsted-grotesk';
+import { type ReactNode, StrictMode, Suspense, lazy, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { CHIPIN, POTS } from './gen/contract.ts';
+import { liftCurtain } from './lib/curtain.ts';
+import { acceptFromHash } from './lib/invites.ts';
+import { StoreProvider, useStore } from './lib/store.tsx';
+import { Home } from './pages/Home.tsx';
+import { Welcome } from './pages/Welcome.tsx';
+import './styles.css';
+import { Page } from './ui/Frame.tsx';
+import { Shell } from './ui/Shell.tsx';
+
+const legal = () => import('./pages/Legal.tsx');
+const BillPage = lazy(() => import('./pages/BillPage.tsx').then((m) => ({ default: m.BillPage })));
+const Bills = lazy(() => import('./pages/Bills.tsx').then((m) => ({ default: m.Bills })));
+const Overview = lazy(() => import('./pages/Overview.tsx').then((m) => ({ default: m.Overview })));
+const People = lazy(() => import('./pages/People.tsx').then((m) => ({ default: m.People })));
+const Activity = lazy(() => import('./pages/Activity.tsx').then((m) => ({ default: m.Activity })));
+const Send = lazy(() => import('./pages/Send.tsx').then((m) => ({ default: m.Send })));
+const pots = () => import('./pages/Pots.tsx');
+const Pots = lazy(() => pots().then((m) => ({ default: m.Pots })));
+const NewPot = lazy(() => pots().then((m) => ({ default: m.NewPot })));
+const PotPage = lazy(() => pots().then((m) => ({ default: m.PotPage })));
+const Me = lazy(() => import('./pages/Me.tsx').then((m) => ({ default: m.Me })));
+const Settings = lazy(() => import('./pages/Settings.tsx').then((m) => ({ default: m.Settings })));
+const Proof = lazy(() => import('./pages/Proof.tsx').then((m) => ({ default: m.Proof })));
+const New = lazy(() => import('./pages/New.tsx').then((m) => ({ default: m.New })));
+const Check = lazy(() => import('./pages/Check.tsx').then((m) => ({ default: m.Check })));
+const NotFound = lazy(() => legal().then((m) => ({ default: m.NotFound })));
+const INFO = {
+  help: lazy(() => legal().then((m) => ({ default: m.Help }))), security: lazy(() => legal().then((m) => ({ default: m.Security }))), privacy: lazy(() => legal().then((m) => ({ default: m.Privacy }))),
+  cookies: lazy(() => legal().then((m) => ({ default: m.Cookies }))), terms: lazy(() => legal().then((m) => ({ default: m.Terms }))), accessibility: lazy(() => legal().then((m) => ({ default: m.Accessibility }))),
+};
+// Fetch the other pages while the visitor reads, so every tap opens at once.
+addEventListener('load', () => setTimeout(() => { void legal(); void import('./pages/Overview.tsx'); void import('./pages/New.tsx'); void import('./pages/BillPage.tsx'); }, 2500));
+
+const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', me: 'Your photo', people: 'People', activity: 'Activity', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
+
+function readRoute(): string[] {
+  if (location.pathname !== '/' && location.pathname !== '/index.html') return ['lost'];
+  const parts = location.hash.slice(1).split('-');
+  if (parts[0] === 'gift') { const id = acceptFromHash(POTS.toLowerCase(), parts, 'pot'); return id ? ['pot', String(id)] : ['lost']; }
+  if (parts[0] !== 'join') return parts;
+  const id = acceptFromHash(CHIPIN.toLowerCase(), parts);
+  return id ? ['bill', String(id)] : ['lost'];
+}
+
+function App() {
+  const { api, site, clearError } = useStore();
+  const open = api && site === 'on';
+  const [route, setRoute] = useState(readRoute);
+  useEffect(() => {
+    const go = () => {
+      const show = () => { flushSync(() => { clearError(); setRoute(readRoute()); }); if (location.hash !== '#how') scrollTo(0, 0); };
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(show);
+      else show();
+    };
+    addEventListener('hashchange', go);
+    return () => removeEventListener('hashchange', go);
+  }, [clearError]);
+  const [page, id] = route;
+  useEffect(() => { document.title = TITLES[page] ? `${TITLES[page]} | Chip In` : 'Chip In: split the bill by what you can afford'; }, [page]);
+
+  const Info = Object.hasOwn(INFO, page) ? INFO[page as keyof typeof INFO] : null;
+  const name = page || 'home';
+  useEffect(() => { if (page === 'how') document.getElementById('how')?.scrollIntoView(); }, [page]);
+  if (name === 'home' || name === 'how') return <Page page={name} photo footer><Home /></Page>;
+  if (Info) return <Page page={name} footer><Info /></Page>;
+  const inside: Record<string, () => ReactNode> = {
+    app: () => <Overview />, bills: () => <Bills />, people: () => <People />, activity: () => <Activity />, settings: () => <Settings />, send: () => <Send key={route.join()} to={id} cents={route[2]} note={route[3]} />,
+    pots: () => <Pots />, newpot: () => <NewPot />, pot: () => <PotPage key={id} id={Number(id)} />, me: () => <Me />,
+    new: () => <New key={id} occasion={id} />, bill: () => <BillPage key={id} id={Number(id)} />, proof: () => <Proof key={id} id={Number(id) || undefined} />, check: () => <Check />,
+  };
+  const View = Object.hasOwn(inside, name) ? inside[name] : null;
+  if (View && open) return <Shell page={name} id={id}>{View()}</Shell>;
+  // Anyone can check the proof and the connection. Everything else in the app needs a wallet.
+  if (View && (name === 'proof' || name === 'check')) return <Page page={name} footer={name === 'proof'}>{View()}</Page>;
+  if (View) return <Page page={name} photo quiet><Welcome bill={name === 'bill' ? Number(id) : undefined} /></Page>;
+  return <Page page={name} photo><NotFound /></Page>;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><Suspense fallback={null}><App /></Suspense></StoreProvider></StrictMode>);
+void liftCurtain(['', '#home', '#how'].includes(location.hash));
