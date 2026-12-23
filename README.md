@@ -109,7 +109,7 @@ contracts/test/        contract tests
 web/src/lib/           wallet, encryption, proofs, sealing
 web/src/pages/         screens
 web/scripts/           compiles the contracts and prepares media
-proxy/                 second address on Cloudflare
+proxy/                 the Cloudflare address, which keeps its own copy of the site
 docs/                  architecture, demo script, submission
 ```
 

@@ -9,9 +9,21 @@ const place = (path, version) => (fixed(path) ? path : version + path);
 async function keep(env, path, version) {
   const res = await grab(path);
   if (res.status !== 200 && path !== '/404.html') throw new Error(res.status + ' ' + path);
-  const headers = {};
-  for (const [k, v] of res.headers) if (!/^(set-cookie|content-encoding|content-length|transfer-encoding|date|age|server|x-vercel.*|connection|alt-svc|cf-.*|nel|report-to|via|etag|last-modified|accept-ranges)$/.test(k)) headers[k] = v;
-  await env.SITE.put(place(path, version), await res.arrayBuffer(), { metadata: headers });
+  const own = {};
+  for (const k of ['content-type', 'cache-control']) if (res.headers.get(k)) own[k] = res.headers.get(k);
+  await env.SITE.put(place(path, version), await res.arrayBuffer(), { metadata: own });
+}
+// The security headers are the same for every file and too long to store beside each one, so each version keeps one set.
+const SAFETY = ['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'cross-origin-opener-policy'];
+async function keepSafety(env, version) {
+  const res = await grab('/'), set = {};
+  for (const k of SAFETY) { const v = res.headers.get(k); if (!v) throw new Error('Missing header ' + k); set[k] = v; }
+  await env.SITE.put(version + ':headers', JSON.stringify(set));
+}
+const seen = new Map();
+async function safety(env, version) {
+  if (!seen.has(version)) { const set = await env.SITE.get(version + ':headers', 'json'); if (!set) return null; seen.set(version, set); }
+  return seen.get(version);
 }
 // Copies a new version a few files at a time, and switches to it only once every file is here.
 async function sync(env) {
@@ -26,12 +38,13 @@ async function sync(env) {
   const missing = files.filter((f) => !have.has(place(f, version))), batch = missing.slice(0, STEP);
   for (const f of batch) await keep(env, f, version);
   if (missing.length > batch.length) return { version, left: missing.length - batch.length };
+  await keepSafety(env, version);
   await env.SITE.put('now', version);
   return { version, left: 0, switched: true };
 }
 async function serve(env, request, path, version) {
-  const file = await env.SITE.getWithMetadata(place(path, version), { type: 'stream', cacheTtl: fixed(path) ? 86400 : 300 });
-  return file.value ? new Response(request.method === 'HEAD' ? null : file.value, { headers: file.metadata }) : null;
+  const [file, set] = await Promise.all([env.SITE.getWithMetadata(place(path, version), { type: 'stream', cacheTtl: fixed(path) ? 86400 : 300 }), safety(env, version)]);
+  return file.value && set ? new Response(request.method === 'HEAD' ? null : file.value, { headers: { ...set, ...file.metadata } }) : null;
 }
 export default {
   async fetch(request, env, ctx) {
