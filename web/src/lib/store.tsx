@@ -40,7 +40,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setError('');
     setReport('');
     at.current = '';
-    try { const result = await task((text) => { if (current()) { at.current = text; setStep(text); } }); return current() ? result : undefined; } catch (e) { const text = (await import('./live.ts')).explain(e); if (current()) { setError(text); if (!text.startsWith('You cancelled')) setReport(`${label}${at.current && `, ${at.current}`}\n${details(e)}\n${about()}`); } } finally { if (current()) { setBusy(''); setStep(''); } }
+    try { const result = await task((text) => { if (current()) { at.current = text; setStep(text); } }); return current() ? result : undefined; } catch (e) { const text = (await import('./live.ts')).explain(e); if (current()) { setError(text); if (text.startsWith('You cancelled')) setTimeout(() => { if (current()) setError(''); }, 6000); else setReport(`${label}${at.current && `, ${at.current}`}\n${details(e)}\n${about()}`); } } finally { if (current()) { setBusy(''); setStep(''); } }
   }, []);
   const giveUp = useCallback(() => { turn.current++; setBusy(''); setStep(''); }, []);
   const check = useCallback(async () => {
