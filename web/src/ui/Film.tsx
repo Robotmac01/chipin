@@ -1,29 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { filmReady } from '../lib/curtain.ts';
 
-/** Can this visitor afford a moving background? Data savers, slow lines and people who ask for less motion keep the photo. */
-function welcome() {
-  const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !matchMedia('(prefers-reduced-motion: reduce)').matches && !line?.saveData && !/2g|3g/.test(line?.effectiveType ?? '');
-}
-/** Plays behind the hero from the first moment, without a break. */
+declare global { interface Window { film?: HTMLVideoElement | null; startFilm?: () => HTMLVideoElement | null } }
+
+/** Plays behind the hero without a break. It starts only when enough has arrived to play through, so it never stutters. */
 export function Film() {
-  const at = useRef<HTMLVideoElement>(null), [on, setOn] = useState(welcome), [ready, setReady] = useState(false);
+  const at = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const v = at.current;
-    if (!v || !on) { filmReady(); return; }
-    // React does not write the muted attribute, and phones only start a film they can see is silent.
-    v.muted = true; v.defaultMuted = true;
+    // public/film.js began the download before the app loaded. The same film is reused when you come back.
+    const v = (window.film ??= window.startFilm?.() ?? null);
+    if (!v) { filmReady(); return; }
+    at.current!.append(v);
     const play = () => { v.play().catch(() => {}); };
+    const shown = () => { v.classList.add('is-ready'); filmReady(); };
     // Phones stop a film when you leave the tab, and in low power mode until the first touch.
-    const back = () => { if (!document.hidden) play(); };
-    play();
-    document.addEventListener('visibilitychange', back);
+    const back = () => { if (!document.hidden && v.readyState > 2) play(); };
+    const failed = () => { v.remove(); filmReady(); };
+    v.addEventListener('playing', shown);
+    v.addEventListener('canplaythrough', play);
     v.addEventListener('pause', back);
+    v.addEventListener('error', failed);
+    document.addEventListener('visibilitychange', back);
     addEventListener('pointerdown', play, { once: true });
-    return () => { document.removeEventListener('visibilitychange', back); v.removeEventListener('pause', back); removeEventListener('pointerdown', play); };
-  }, [on]);
-  if (!on) return null;
-  const tall = matchMedia('(max-width: 700px)').matches;
-  return <video ref={at} className={ready ? 'film is-ready' : 'film'} src={`/video/hero${tall ? '-tall' : ''}.mp4`} autoPlay muted loop playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1} onPlaying={() => { setReady(true); filmReady(); }} onError={() => setOn(false)} />;
+    if (v.readyState === 4) play();
+    // Some phones wait to be asked before they download.
+    const nudge = setTimeout(play, 2500);
+    return () => {
+      clearTimeout(nudge);
+      v.removeEventListener('playing', shown); v.removeEventListener('canplaythrough', play); v.removeEventListener('pause', back); v.removeEventListener('error', failed);
+      document.removeEventListener('visibilitychange', back); removeEventListener('pointerdown', play);
+    };
+  }, []);
+  return <div ref={at} className="film-place" aria-hidden="true" />;
 }

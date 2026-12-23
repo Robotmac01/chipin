@@ -78,9 +78,9 @@ if (!existsSync('public/video/hero.mp4')) try {
   const encoder = require('@ffmpeg-installer/ffmpeg').path;
   chmodSync(encoder, 0o755);
   const ffmpeg = (...args) => execFileSync(encoder, ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
-  const cut = (shape, crf, to) => ffmpeg('-i', 'film.mp4', '-filter_complex', `[0:v]${shape},format=yuv420p,split[a][b];[a]trim=1:9,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS,format=yuva420p,fade=t=in:st=0:d=1:alpha=1,setpts=PTS+7/TB[start];[main][start]overlay=eof_action=pass,format=yuv420p[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', to);
-  cut('scale=1280:720', 29, 'public/video/hero.mp4');
-  cut('crop=608:1080,scale=540:960', 30, 'public/video/hero-tall.mp4');
+  const cut = (shape, rate, to) => ffmpeg('-i', 'film.mp4', '-filter_complex', `[0:v]${shape},format=yuv420p,split[a][b];[a]trim=1:9,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS,format=yuva420p,fade=t=in:st=0:d=1:alpha=1,setpts=PTS+7/TB[start];[main][start]overlay=eof_action=pass,format=yuv420p[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'fastdecode', '-crf', '28', '-maxrate', `${rate}k`, '-bufsize', `${rate}k`, '-g', '50', '-movflags', '+faststart', to);
+  cut('scale=1280:720', 1300, 'public/video/hero.mp4');
+  cut('crop=608:1080,scale=480:854', 750, 'public/video/hero-tall.mp4');
   // The still behind the film is its own first frame, so nothing jumps when it starts.
   ffmpeg('-ss', '1', '-i', 'film.mp4', '-frames:v', '1', 'film.png');
   await sharp('film.png').webp({ quality: 76 }).toFile('public/photos/hero.webp');

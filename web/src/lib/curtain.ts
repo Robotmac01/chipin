@@ -10,8 +10,8 @@ const frame = () => new Promise<void>((r) => requestAnimationFrame(() => request
 export async function liftCurtain(home: boolean) {
   await frame();
   const still = document.querySelector<HTMLImageElement>('.hero picture img');
-  const all = Promise.all([document.fonts.ready, home && still ? still.decode().catch(() => {}) : null, home ? film : null, home ? wait(550) : null]);
-  await Promise.race([all, wait(home ? 3500 : 1500)]);
+  const all = Promise.all([document.fonts.ready, home && still ? still.decode().catch(() => {}) : null, home ? film : null, home ? wait(300) : null]);
+  await Promise.race([all, wait(home ? 2200 : 1200)]);
   await frame();
   document.documentElement.classList.add('is-lifted');
   setTimeout(() => document.getElementById('curtain')?.remove(), 1200);
