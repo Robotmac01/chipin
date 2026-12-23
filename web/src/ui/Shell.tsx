@@ -1,8 +1,9 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { nameOf, shorten } from '../lib/book.ts';
 import { useApp } from '../lib/store.tsx';
-import { CopyReport, Mark } from './Bits.tsx';
+import { Mark } from './Bits.tsx';
 import { Face } from './Face.tsx';
+import { Island } from './Island.tsx';
 import { News } from './News.tsx';
 import { StartMenu } from './StartMenu.tsx';
 import '../app.css';
@@ -28,7 +29,7 @@ export function useTheme() {
 
 /** The app once a wallet is connected. The landing pages have their own header and never share this one. */
 export function Shell({ page, id, children }: { page: string; id?: string; children: ReactNode }) {
-  const { api, disconnect, error, report, clearError } = useApp();
+  const { api, disconnect } = useApp();
   const [theme, read] = useState(() => { try { return localStorage.getItem(THEME) ?? 'dark'; } catch { return 'dark'; } });
   useEffect(() => { const go = () => { try { read(localStorage.getItem(THEME) ?? 'dark'); } catch { /* Storage blocked. */ } }; addEventListener('chipin-theme', go); return () => removeEventListener('chipin-theme', go); }, []);
   useEffect(() => { document.documentElement.dataset.app = theme; return () => { delete document.documentElement.dataset.app; }; }, [theme]);
@@ -61,7 +62,7 @@ export function Shell({ page, id, children }: { page: string; id?: string; child
       <StartMenu open={menu} close={closeMenu} />
       <nav className="tabs" aria-label="App">{[NAV[0], NAV[1]].map(item)}<button type="button" className="tab-new start-open" aria-label={menu ? 'Close' : 'Start something'} aria-expanded={menu} aria-controls="start-menu" onClick={() => setMenu(!menu)}><Icon d={PLUS} size={24} /></button>{[NAV[5], ['settings', 'More', SETTINGS[2]] as [string, string, string]].map(item)}</nav>
       <News />
-      {error && <div className="toast" role="alert"><span>{error}</span><div>{report && <CopyReport key={report} report={report} />}<button type="button" onClick={clearError}>Close</button></div></div>}
+      <Island />
     </div>
   );
 }

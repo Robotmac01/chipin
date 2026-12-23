@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useStore } from '../lib/store.tsx';
-import { CopyReport, Mark } from './Bits.tsx';
+import { Mark } from './Bits.tsx';
+import { Island } from './Island.tsx';
 import { BnbChain, Zama } from './Logos.tsx';
 import './frame.css';
 
@@ -62,13 +63,12 @@ function Footer() {
 }
 
 export function Page({ children, page, photo = false, footer = false, quiet = false }: { children: ReactNode; page: string; photo?: boolean; footer?: boolean; quiet?: boolean }) {
-  const { error, report, clearError } = useStore();
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <Header page={page} over={photo} />
       <main id="main" tabIndex={-1} className={photo ? '' : 'wrap page'}>{children}</main>
-      {error && !quiet && <div className="toast" role="alert"><span>{error}</span><div>{report && <CopyReport key={report} report={report} />}<button type="button" onClick={clearError}>Close</button></div></div>}
+      <Island quiet={quiet} />
       {footer && <Footer />}
     </>
   );
