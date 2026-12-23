@@ -1,7 +1,7 @@
 import { bscTestnet as fhe } from '@zama-fhe/sdk/chains';
 import { type Address, type Hex, getContractAddress, isAddressEqual, parseAbi, sliceHex } from 'viem';
-import { CREATOR, DATA, FACES_DATA, POTS_DATA } from '../gen/code.ts';
-import { CHIPIN, FACES, POTS, chipInAbi } from '../gen/contract.ts';
+import { CREATOR, DATA, FACES_DATA, PLANS_DATA, POTS_DATA } from '../gen/code.ts';
+import { CHIPIN, FACES, PLANS, POTS, chipInAbi } from '../gen/contract.ts';
 import { reader } from './live.ts';
 
 /** Zama's access list. It decides who may open each encrypted number, and anyone can read it. */
@@ -9,7 +9,7 @@ const ACL = fhe.aclContractAddress as Address;
 const acl = parseAbi(['function isAllowed(bytes32 handle, address account) view returns (bool)', 'function isAllowedForDecryption(bytes32 handle) view returns (bool)']);
 const none = `0x${'0'.repeat(64)}`;
 
-const CONTRACTS = [['Bills', CHIPIN, DATA], ['Pots', POTS, POTS_DATA], ['Faces', FACES, FACES_DATA]] as const;
+const CONTRACTS = [['Bills', CHIPIN, DATA], ['Plans', PLANS, PLANS_DATA], ['Pots', POTS, POTS_DATA], ['Faces', FACES, FACES_DATA]] as const;
 /** Works out where each contract must live from its exact code, and checks that it does. */
 export const sameCode = () => Promise.all(CONTRACTS.map(async ([name, address, data]) => {
   const code = await reader.getCode({ address });

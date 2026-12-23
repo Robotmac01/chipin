@@ -30,10 +30,10 @@ function build(name, args) {
   console.log(`${name} ${address}, ${size(code)} bytes, hash ${keccak256(code)}`);
   return { abi, code, address };
 }
-const chip = build('ChipIn', [CUSDC]), pots = build('Pots', [CUSDC]), faces = build('Faces', [chip.address]);
+const chip = build('ChipIn', [CUSDC]), pots = build('Pots', [CUSDC]), faces = build('Faces', [chip.address]), plans = build('Plans', []);
 mkdirSync('src/gen', { recursive: true });
-writeFileSync('src/gen/contract.ts', [['CHIPIN', 'chipInAbi', chip], ['POTS', 'potsAbi', pots], ['FACES', 'facesAbi', faces]].map(([name, abi, c]) => `export const ${name} = '${c.address}';\nexport const ${abi} = ${JSON.stringify(c.abi)} as const;\n`).join('') + `export const CREATOR = '${PROXY}';\n`);
-writeFileSync('src/gen/code.ts', [['DATA', chip], ['POTS_DATA', pots], ['FACES_DATA', faces]].map(([name, c]) => `export const ${name} = '${concatHex([SALT, c.code])}';\n`).join('') + `export { CREATOR } from './contract.ts';\n`);
+writeFileSync('src/gen/contract.ts', [['CHIPIN', 'chipInAbi', chip], ['POTS', 'potsAbi', pots], ['FACES', 'facesAbi', faces], ['PLANS', 'plansAbi', plans]].map(([name, abi, c]) => `export const ${name} = '${c.address}';\nexport const ${abi} = ${JSON.stringify(c.abi)} as const;\n`).join('') + `export const CREATOR = '${PROXY}';\n`);
+writeFileSync('src/gen/code.ts', [['DATA', chip], ['POTS_DATA', pots], ['FACES_DATA', faces], ['PLANS_DATA', plans]].map(([name, c]) => `export const ${name} = '${concatHex([SALT, c.code])}';\n`).join('') + `export { CREATOR } from './contract.ts';\n`);
 
 // App and alert icons, drawn from the logo.
 const logo = readFileSync('public/icon.svg');

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
+
+import { inStep } from './clock.ts';
 import { encodeFunctionData } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
@@ -20,7 +22,7 @@ function fairSplit(total: number, limits: number[]) {
 }
 
 async function setup(count = 5, tokenName: 'TestConfidentialUSD' | 'HostileToken' = 'TestConfidentialUSD', balance = 1000) {
-  const { fhevm, viem, networkHelpers } = await network.create();
+  const { fhevm, viem, networkHelpers } = await inStep(await network.create());
   const wallets = await viem.getWalletClients();
   const people = wallets.slice(0, count);
   const payee = wallets[8];

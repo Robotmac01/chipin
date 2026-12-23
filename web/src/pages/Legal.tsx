@@ -67,6 +67,7 @@ export function Security() {
       <ul>
         <li>Your limit is encrypted on your device and never opened to work out the split.</li>
         <li>Only one answer becomes public: whether the bill is covered. It is proven before any money moves.</li>
+        <li>In a plan, only the place that suits everyone becomes public. Budgets are never opened, and a plan can be asked once.</li>
         <li>In a pot, nobody can see a single gift, not even the person who receives the money.</li>
         <li>Your photo is locked with a key that only people on your bills can open.</li>
         <li>A bill can be tried {MAX_CHECKS} times, so nobody can learn limits by trying again and again.</li>
@@ -77,6 +78,7 @@ export function Security() {
         <li>Everyone on a bill can see its total.</li>
         <li>If you pay more than an even share, you know somebody paid less, but not who.</li>
         <li>If everyone else on a bill compares notes, they can work out your share.</li>
+        <li>A plan&rsquo;s places and prices are public. The result shows that somebody&rsquo;s budget is below the next price up, but not whose.</li>
         <li>A pot&rsquo;s goal and the list of people who gave are public.</li>
         <li>Someone who has opened your photo can keep a copy.</li>
         <li>Adding test dollars shows the amount added.</li>
@@ -95,7 +97,7 @@ export function Privacy() {
       <h2>What stays on your device</h2>
       <p>Invites, names you give friends, recent payees, regular bills, transaction links and notifications are saved in your browser. A backup you save is a plain file that holds your invite links, so keep it private. Alerts show the bill name and never an amount. We cannot see them. See the <a href="#cookies">cookie policy</a>.</p>
       <h2>What goes on the blockchain</h2>
-      <p>Your wallet address, bill names, payees and times are public and permanent. We cannot edit or delete them, so keep private details out of bill names. Limits, shares, totals and private transfers are stored encrypted. A private transfer still shows both addresses. If you add a photo, it is sealed on your device before it is stored there. People on your bills can open it. Taking it down stops new people, but a sealed copy stays in the chain&rsquo;s history.</p>
+      <p>Your wallet address, bill names, payees, plans with their places and prices, and times are public and permanent. We cannot edit or delete them, so keep private details out of names. Limits, budgets, shares, totals and private transfers are stored encrypted. A private transfer still shows both addresses. If you add a photo, it is sealed on your device before it is stored there. People on your bills can open it. Taking it down stops new people, but a sealed copy stays in the chain&rsquo;s history.</p>
       <h2>Who handles your connection</h2>
       <ul>
         <li><b>Vercel</b> hosts this site and may log your IP address and browser type to deliver and protect it.</li>

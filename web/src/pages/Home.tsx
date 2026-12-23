@@ -80,7 +80,7 @@ export function Home() {
 
       <section className="wrap duo block more">
         <h2>More than one bill</h2>
-        <ul><li><h3>Pots</h3><p>Collect for a gift. Everyone gives what they like and nobody sees who gave what.</p><a className="more-link" href="#newpot">Start a pot</a></li><li><h3>Faces</h3><p>See who is at the table. Your photo opens only for people on your bills.</p><a className="more-link" href="#me">Add your photo</a></li><li><h3>Requests</h3><p>Send a link or a code. Your friend pays, and the amount stays between you.</p><a className="more-link" href="#send-ask">Ask for money</a></li></ul>
+        <ul><li><h3>Plans</h3><p>Find a place everyone can afford before you go. Each person seals a budget. Only the place is revealed.</p><a className="more-link" href="#newplan">Find a place</a></li><li><h3>Pots</h3><p>Collect for a gift. Everyone gives what they like and nobody sees who gave what.</p><a className="more-link" href="#newpot">Start a pot</a></li><li><h3>Faces</h3><p>See who is at the table. Your photo opens only for people on your bills.</p><a className="more-link" href="#me">Add your photo</a></li><li><h3>Requests</h3><p>Send a link or a code. Your friend pays, and the amount stays between you.</p><a className="more-link" href="#send-ask">Ask for money</a></li></ul>
       </section>
 
       <section className="wrap block prove">

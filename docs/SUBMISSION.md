@@ -16,14 +16,14 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | --- | --- |
 | Use case | Friends on different incomes share costs every week |
 | Confidentiality design | One public bit per bill. Access list checked in public on the proof page |
-| Functionality | Bills, pots, private photos, transfers, requests, records |
+| Functionality | Plans, bills, pots, private photos, transfers, requests, records |
 | User experience | Plain words, works on phones, invite by link or QR |
-| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 24 contract tests. An audit comes first |
+| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 32 contract tests. An audit comes first |
 
 ## Before submitting
 
 - [ ] Run one full bill with three wallets and add its transaction links here
-- [ ] Save a photo and start a pot, so both contracts are live
+- [ ] Create a plan, save a photo and start a pot, so all contracts are live
 - [ ] Record the video and add the link to the README
 - [ ] Publish the X post
 - [ ] Make this repository public

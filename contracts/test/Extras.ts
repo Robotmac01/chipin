@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
+
+import { inStep } from './clock.ts';
 import { encodeFunctionData, toHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
@@ -10,7 +12,7 @@ const units = (n: number) => BigInt(n) * 1_000_000n;
 const cents = (n: number) => n * 100;
 
 async function world(tokenName: 'TestConfidentialUSD' | 'HostileToken' = 'TestConfidentialUSD') {
-  const { fhevm, viem, networkHelpers } = await network.create();
+  const { fhevm, viem, networkHelpers } = await inStep(await network.create());
   const wallets = await viem.getWalletClients();
   const token = await viem.deployContract(tokenName);
   const chip = await viem.deployContract('ChipIn', [token.address]);

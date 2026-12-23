@@ -11,6 +11,7 @@ export const PLUS = 'M12 5v14M5 12h14';
 const NAV: [string, string, string][] = [
   ['app', 'Overview', 'M4 11.500 12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5h-5v5H5a1 1 0 0 1-1-1z'],
   ['bills', 'Bills', 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9.500 8.500h5M9.500 12.500h5'],
+  ['plans', 'Plans', 'M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11zM9.500 10l1.800 1.800 3.200-3.300'],
   ['pots', 'Pots', 'M5 10h14v7a3.500 3.500 0 0 1-3.500 3.500h-7A3.500 3.500 0 0 1 5 17zM3.500 10h17M9 6.500c0-1.500 1.300-1.500 1.300-3M13.700 6.500c0-1.500 1.300-1.500 1.300-3'],
   ['send', 'Send', 'M20 4 3.500 10.500l7 3 3 7zM10.500 13.500 20 4'],
   ['people', 'People', 'M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c.4-3.500 2.700-5.500 6-5.500s5.600 2 6 5.500M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.800c2 .7 3.200 2.500 3.500 5.200'],
@@ -30,9 +31,9 @@ export function Shell({ page, id, children }: { page: string; id?: string; child
   const [theme, read] = useState(() => { try { return localStorage.getItem(THEME) ?? 'dark'; } catch { return 'dark'; } });
   useEffect(() => { const go = () => { try { read(localStorage.getItem(THEME) ?? 'dark'); } catch { /* Storage blocked. */ } }; addEventListener('chipin-theme', go); return () => removeEventListener('chipin-theme', go); }, []);
   useEffect(() => { document.documentElement.dataset.app = theme; return () => { delete document.documentElement.dataset.app; }; }, [theme]);
-  const at = page === 'bill' || page === 'new' ? 'bills' : page === 'pot' || page === 'newpot' ? 'pots' : page;
+  const at = page === 'bill' || page === 'new' ? 'bills' : page === 'pot' || page === 'newpot' ? 'pots' : page === 'plan' || page === 'newplan' ? 'plans' : page;
   const item = ([to, name, d]: [string, string, string]) => <a key={to} href={`/#${to}`} aria-current={at === to ? 'page' : undefined} title={name}><Icon d={d} /><span>{name}</span></a>;
-  const title = page === 'new' ? 'Start a bill' : page === 'bill' ? 'Bill' : page === 'pot' ? 'Pot' : page === 'newpot' ? 'Start a pot' : page === 'me' ? 'You' : [...NAV, SETTINGS].find(([k]) => k === page)?.[1] ?? '';
+  const title = page === 'new' ? 'Start a bill' : page === 'bill' ? 'Bill' : page === 'pot' ? 'Pot' : page === 'newpot' ? 'Start a pot' : page === 'me' ? 'You' : page === 'plan' ? 'Plan' : page === 'newplan' ? 'Find a place' : page === 'start' ? 'Start something' : [...NAV, SETTINGS].find(([k]) => k === page)?.[1] ?? '';
   return (
     <div className="app">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
@@ -49,13 +50,14 @@ export function Shell({ page, id, children }: { page: string; id?: string; child
           <div><h1>{title}</h1>{page === 'app' && <p>{new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</p>}</div>
           {page === 'bill' && <a className="pill" href={`/#proof-${id}`}>Public record</a>}
           {page === 'pots' && <a className="pill pill-main" href="/#newpot"><Icon d={PLUS} size={16} />Start a pot</a>}
-          {!['new', 'app', 'bill', 'pots', 'pot', 'newpot', 'me', 'send'].includes(page) && <a className="pill pill-main" href="/#new"><Icon d={PLUS} size={16} />Start a bill</a>}
+          {page === 'plans' && <a className="pill pill-main" href="/#newplan"><Icon d={PLUS} size={16} />Find a place</a>}
+          {!['plans', 'plan', 'newplan', 'start', 'new', 'app', 'bill', 'pots', 'pot', 'newpot', 'me', 'send'].includes(page) && <a className="pill pill-main" href="/#new"><Icon d={PLUS} size={16} />Start a bill</a>}
           <Alerts />
           <a className="top-face" href="/#me" aria-label="Your photo and name"><Face address={api.account} you size={36} /></a>
         </header>
         <main id="main" tabIndex={-1} className={`app-main at-${page}`}>{children}</main>
       </div>
-      <nav className="tabs" aria-label="App">{[NAV[0], NAV[1]].map(item)}<a className="tab-new" href="/#new" aria-label="Start a bill"><Icon d={PLUS} size={24} /></a>{[NAV[4], ['settings', 'More', SETTINGS[2]] as [string, string, string]].map(item)}</nav>
+      <nav className="tabs" aria-label="App">{[NAV[0], NAV[1]].map(item)}<a className="tab-new" href="/#start" aria-label="Start something"><Icon d={PLUS} size={24} /></a>{[NAV[5], ['settings', 'More', SETTINGS[2]] as [string, string, string]].map(item)}</nav>
       {error && <div className="toast" role="alert"><span>{error}</span><div>{report && <CopyReport key={report} report={report} />}<button type="button" onClick={clearError}>Close</button></div></div>}
     </div>
   );

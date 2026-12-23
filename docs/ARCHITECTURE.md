@@ -18,6 +18,13 @@
 4. `confirm` takes that bit with Zama's proof. Yes moves to paying and lets each person open their own share. No reopens the bill.
 5. `payOut` pays the payee first, then returns each person's change.
 
+## A plan
+
+1. `createPlan` stores two to four places with rising prices, a deadline and a one-time invite key. All of it is public.
+2. `answer` checks the invite, then stores one encrypted budget. It can be changed until the group asks.
+3. `ask` takes the lowest budget with `FHE.min`, counts the prices it covers with `FHE.ge`, and marks that count for public decryption. It runs once.
+4. `confirm` records the count with Zama's proof. Prices only rise, so the count is the best place everyone can afford. Zero means none.
+
 ## A pot
 
 `give` adds an encrypted gift to an encrypted sum. With a goal, `check` and `confirm` publish yes or no. `payOut` sends the sum and lets only the payee open it. `takeBack` works until the check starts, and again after cancelling.

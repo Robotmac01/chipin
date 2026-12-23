@@ -18,7 +18,7 @@ export function getInvite(scope: string, id: number): `0x${string}` | null {
   return secret && /^0x[0-9a-f]{64}$/.test(secret) ? (secret as `0x${string}`) : null;
 }
 
-export const linkFor = (id: number, secret: string, kind: 'join' | 'gift' = 'join') => `${location.origin}${location.pathname}#${kind}-${id}-${secret.slice(2)}`;
+export const linkFor = (id: number, secret: string, kind: 'join' | 'gift' | 'pick' = 'join') => `${location.origin}${location.pathname}#${kind}-${id}-${secret.slice(2)}`;
 
 /** Takes the secret out of the address bar and history as soon as it is read. */
 export function acceptFromHash(scope: string, parts: string[], page = 'bill'): number | null {

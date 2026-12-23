@@ -2,7 +2,7 @@ import '@fontsource-variable/schibsted-grotesk';
 import { type ReactNode, StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { CHIPIN, POTS } from './gen/contract.ts';
+import { CHIPIN, PLANS, POTS } from './gen/contract.ts';
 import { acceptFromHash } from './lib/invites.ts';
 import { StoreProvider, useStore } from './lib/store.tsx';
 import { Home } from './pages/Home.tsx';
@@ -23,6 +23,11 @@ const pots = () => import('./pages/Pots.tsx');
 const Pots = lazy(() => pots().then((m) => ({ default: m.Pots })));
 const NewPot = lazy(() => pots().then((m) => ({ default: m.NewPot })));
 const PotPage = lazy(() => pots().then((m) => ({ default: m.PotPage })));
+const plans = () => import('./pages/Plans.tsx');
+const Plans = lazy(() => plans().then((m) => ({ default: m.Plans })));
+const NewPlan = lazy(() => plans().then((m) => ({ default: m.NewPlan })));
+const PlanPage = lazy(() => plans().then((m) => ({ default: m.PlanPage })));
+const Start = lazy(() => plans().then((m) => ({ default: m.Start })));
 const Me = lazy(() => import('./pages/Me.tsx').then((m) => ({ default: m.Me })));
 const Settings = lazy(() => import('./pages/Settings.tsx').then((m) => ({ default: m.Settings })));
 const Proof = lazy(() => import('./pages/Proof.tsx').then((m) => ({ default: m.Proof })));
@@ -37,12 +42,13 @@ const INFO = {
 const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
 if (!line || (!line.saveData && line.effectiveType === '4g' && (line.downlink ?? 9) > 1)) addEventListener('load', () => setTimeout(() => { void legal(); void import('./pages/Overview.tsx'); void import('./pages/New.tsx'); void import('./pages/BillPage.tsx'); }, 2500));
 
-const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', me: 'Your photo', people: 'People', activity: 'Activity', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
+const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', plans: 'Plans', newplan: 'Find a place', plan: 'Plan', start: 'Start something', me: 'Your photo', people: 'People', activity: 'Activity', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
 
 function readRoute(): string[] {
   if (location.pathname !== '/' && location.pathname !== '/index.html') return ['lost'];
   const parts = location.hash.slice(1).split('-');
   if (parts[0] === 'gift') { const id = acceptFromHash(POTS.toLowerCase(), parts, 'pot'); return id ? ['pot', String(id)] : ['lost']; }
+  if (parts[0] === 'pick') { const id = acceptFromHash(PLANS.toLowerCase(), parts, 'plan'); return id ? ['plan', String(id)] : ['lost']; }
   if (parts[0] !== 'join') return parts;
   const id = acceptFromHash(CHIPIN.toLowerCase(), parts);
   return id ? ['bill', String(id)] : ['lost'];
@@ -72,6 +78,7 @@ function App() {
   const inside: Record<string, () => ReactNode> = {
     app: () => <Overview />, bills: () => <Bills />, people: () => <People />, activity: () => <Activity />, settings: () => <Settings />, send: () => <Send key={route.join()} to={id} cents={route[2]} note={route[3]} />,
     pots: () => <Pots />, newpot: () => <NewPot />, pot: () => <PotPage key={id} id={Number(id)} />, me: () => <Me />,
+    plans: () => <Plans />, newplan: () => <NewPlan />, plan: () => <PlanPage key={id} id={Number(id)} />, start: () => <Start />,
     new: () => <New key={id} occasion={id} />, bill: () => <BillPage key={id} id={Number(id)} />, proof: () => <Proof key={id} id={Number(id) || undefined} />, check: () => <Check />,
   };
   const View = Object.hasOwn(inside, name) ? inside[name] : null;

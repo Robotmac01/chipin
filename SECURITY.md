@@ -38,17 +38,21 @@ Each bill has a one-time invite key. Joining needs a signature from it tied to t
 - Taking a photo down cannot erase the chain's history or a copy someone already opened.
 - Opened bytes come from other people, so the site shows them only if they are a real WebP or JPEG.
 
+## Plans
+
+Places and prices are public. Budgets stay sealed and each opens only to the person who set it. The result shows which two listed prices the lowest budget falls between, so a list with close prices says more than one with wide gaps. If everyone else in a group shares notes, they can tell that the result came from the remaining person. A plan needs three people, allows four options at most and can be asked once. It holds no money.
+
 ## Website
 
 `web/vercel.json` sets a strict content security policy, HSTS, framing denial and no referrer. No analytics, cookies or third-party scripts. Bill names are always shown as text.
 
 ## Checks run
 
-- 24 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
+- 32 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
 - Six people on one bill, inside Zama's per-transaction limits
 - Solhint: no errors. `npm audit`: no known issues in the packages the site ships. The tools used to build and test have open advisories, mostly through `solc` and Hardhat. `solc` stays at 0.8.27 because the contract addresses depend on it
-- Slither on all three contracts. It could not read OpenZeppelin's EIP-712 name and version helpers. Its findings were reviewed and judged false alarms or intended behaviour. The most serious label, reentrancy in `Pots.give`, is blocked by `nonReentrant`
+- Slither on all four contracts. It could not read OpenZeppelin's EIP-712 name and version helpers. Its findings were reviewed and judged false alarms or intended behaviour. The most serious label, reentrancy in `Pots.give`, is blocked by `nonReentrant`. `Plans` holds no money and calls only Zama's own contracts
 
 ## Not checked yet
 
-A full bill, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer.
+A full bill, a plan, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer.

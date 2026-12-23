@@ -39,6 +39,7 @@ In Chip In nobody enters a share. Each person enters only their own limit, and t
 | Feature | What stays secret | Code |
 | --- | --- | --- |
 | Bills | Each limit, each share, and the total from outsiders | [`ChipIn.sol`](contracts/contracts/ChipIn.sol) |
+| Plans | Every budget. Only the best place everyone can afford is revealed | [`Plans.sol`](contracts/contracts/Plans.sol) |
 | Pots | Every gift, even from the person who receives the money | [`Pots.sol`](contracts/contracts/Pots.sol) |
 | Faces | Your name and photo, except from people on your bills | [`Faces.sol`](contracts/contracts/Faces.sol) |
 | Send and request | The amount | [`live.ts`](web/src/lib/live.ts) |
@@ -50,6 +51,7 @@ Encryption is the product here, not an addition to it.
 
 - **The split runs on encrypted numbers.** `_split` in `ChipIn.sol` finds the level where the sum of `min(limit, level)` equals the total, exact to the cent, for up to six people in one transaction.
 - **One bit becomes public:** covered or not. The contract accepts it only with Zama's proof (`FHE.checkSignatures`).
+- **Plans compare budgets nobody can read.** The contract takes the lowest budget with `FHE.min`, counts the prices it covers with `FHE.ge`, and makes that one count public. A plan can be asked once, so nobody can narrow a budget down by repeating it.
 - **Pots add up gifts nobody can read.** With a goal, the only public answer is yes or no.
 - **Faces use Zama as a key safe.** A photo is sealed with a random AES key on the device. The key is stored as `euint128`, and the access list decides who may open it. No server is involved.
 - **Money is cUSDC (ERC-7984),** so balances and transfers are encrypted too.
@@ -79,9 +81,9 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | | State |
 | --- | --- |
 | Bills contract | Live on BNB testnet |
-| Pots and Faces contracts | Tested locally. Each goes live at its fixed address when the first person uses it. The proof page shows the current state |
+| Plans, Pots and Faces contracts | Tested locally. Each goes live at its fixed address when the first person uses it. The proof page shows the current state |
 | Full bill with three real wallets | Not run yet |
-| Pots, photos and private sending with real wallets | Not run yet |
+| Plans, pots, photos and private sending with real wallets | Not run yet |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).
@@ -97,12 +99,12 @@ cd ../web && npm install && npm test && npm run dev
 
 ## Tests
 
-24 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 24 site tests cover the split rule, records, alerts, backup and photo sealing.
+32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 24 site tests cover the split rule, records, alerts, backup and photo sealing.
 
 ## Layout
 
 ```
-contracts/contracts/   ChipIn.sol, Pots.sol, Faces.sol
+contracts/contracts/   ChipIn.sol, Plans.sol, Pots.sol, Faces.sol
 contracts/test/        contract tests
 web/src/lib/           wallet, encryption, proofs, sealing
 web/src/pages/         screens
