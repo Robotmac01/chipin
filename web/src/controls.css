@@ -8,7 +8,6 @@ a, a:hover, button, button:hover { text-decoration: none !important; }
 :root .story .wrap > a { min-height: 48px; padding: 0 16px 0 20px; background: #fff; color: #741631; }
 :root .panel-box > header > a:last-child { min-height: 36px; margin-block: -4px; padding: 0 8px 0 14px; background: var(--raise); color: var(--ink); font-size: .86rem; box-shadow: inset 0 0 0 1px var(--line); }
 :root .panel-box .more-link { background: var(--raise); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-:root :is(.more-link, .story .wrap > a, .panel-box > header > a, .back):active { scale: .97; }
 :root :is(.more-link, .story .wrap > a, .panel-box > header > a, .due li > a:only-child, .kinds-list a)::after { content: ''; flex: none; width: 16px; height: 16px; background: currentColor; mask: var(--go) center / contain no-repeat; transition: translate .15s; }
 :root .back { padding: 0 18px 0 12px; } :root .back::before { content: ''; width: 16px; height: 16px; background: currentColor; mask: var(--go) center / contain no-repeat; rotate: 180deg; }
 @media (hover: hover) { :root :is(.more-link, .story .wrap > a, .panel-box > header > a, .due li > a:only-child, .kinds-list a):hover::after { translate: 3px 0; } }
@@ -20,7 +19,7 @@ a, a:hover, button, button:hover { text-decoration: none !important; }
 :root .app .bill .back { display: none; } :root .proof .panel-box li a { color: var(--c1); font-weight: 600; }
 
 /* Buttons that do something */
-:root .plate dl { order: 1; } :root .eye { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 22px; padding: 0 18px 0 14px; border-radius: 999px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .38); transition: background-color .15s, scale .12s; } :root .eye:hover { background: rgb(255 255 255 / .26); } :root .eye:active { scale: .97; } :root .eye:disabled { cursor: default; }
+:root .plate dl { order: 1; } :root .eye { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 22px; padding: 0 18px 0 14px; border-radius: 999px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .38); transition: background-color .15s, scale .12s; } :root .eye:hover { background: rgb(255 255 255 / .26); } :root .eye:disabled { cursor: default; }
 :root :is(.eye, .secret-hint)::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; mask: var(--look) center / contain no-repeat; }
 :root .secret-hint { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: #f6eaee; color: var(--wine); font-size: .92rem; } :root .secret-hint::before { width: 17px; height: 17px; }
 :root .btn-text { padding-inline: 22px; background: var(--tint); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); } :root .btn-text:hover:not(:disabled) { background: var(--line); } :root .panel > .btn-text { margin-left: 0; }

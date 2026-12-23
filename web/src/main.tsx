@@ -9,6 +9,7 @@ import { Home } from './pages/Home.tsx';
 import { Welcome } from './pages/Welcome.tsx';
 import './styles.css';
 import { Page } from './ui/Frame.tsx';
+import { livePresses } from './ui/press.ts';
 import { Shell } from './ui/Shell.tsx';
 import './controls.css';
 
@@ -89,6 +90,7 @@ function App() {
   return <Page page={name} photo><NotFound /></Page>;
 }
 
+livePresses();
 const root = document.getElementById('root')!, app = <StrictMode><StoreProvider><Suspense fallback={null}><App /></Suspense></StoreProvider></StrictMode>;
 // The home page arrives as finished HTML and is taken over as it stands. Every other page starts empty.
 if (root.firstElementChild && location.pathname === '/' && ['', '#home'].includes(location.hash)) hydrateRoot(root, app);
