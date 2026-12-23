@@ -87,6 +87,7 @@ export function Welcome({ bill }: { bill?: number }) {
             : <ul className="ticks"><li><Tick />Connecting never moves money</li><li><Tick />You approve every payment</li><li><Tick />We never ask for your recovery phrase</li></ul>}
           {error && !busy && <p className="trouble" role="alert">{error}{report && <CopyReport key={report} report={report} />}</p>}
           {actions()}
+          <p className="note"><a href="#terms">Terms</a>, <a href="#privacy">privacy policy</a> and <a href="#cookies">cookie policy</a></p>
           {(networkTrouble || (slow && step.includes('test network'))) && <NetworkDetails />}
         </div>
       )}

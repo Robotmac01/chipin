@@ -19,13 +19,19 @@ The proof page asks Zama's access list, live, who may open each stored number.
 
 1. Open [the proof page](https://chipin-bills.vercel.app/#proof). It reads the newest bill and shows who can open what.
 2. Connect a wallet on BNB testnet and choose **Add $500** for test dollars.
-3. Start a bill and open its link from two more wallets. Each sets a limit.
+3. Start a bill and open its link from two more wallets. Each sets a limit. Every wallet needs a little [free test BNB](https://www.bnbchain.org/en/testnet-faucet) for fees.
 4. Split it. The payee gets the exact total and each person gets their change.
 5. Open the proof page again. The limits and shares are still closed.
 
 ## The problem
 
 An even split hurts whoever has least, and saying so out loud is embarrassing. A fair split needs everyone's limit. If limits were public, nobody would enter a true one, so the product cannot exist without encryption.
+
+## What is different
+
+[FHESplit](https://github.com/Wagalidoom/ethrome) (ETHRome 2025) also splits costs on Zama. There, one person enters everyone's share, and the payer can open all of them. Encryption hides the result.
+
+In Chip In nobody enters a share. Each person enters only their own limit, and the contract works out every share from limits it cannot read. The organiser and the payee never learn who paid what.
 
 ## What it does
 
@@ -49,7 +55,7 @@ Encryption is the product here, not an addition to it.
 
 ## How BNB Chain is used
 
-The contracts run on BNB Smart Chain testnet. There is no server or database: the site is static files, and everything else is on the chain or on your device. Contract addresses come from CREATE2 over the exact code, so the browser can check that the deployed code is this code.
+The contracts run on BNB Smart Chain testnet. There is no server or database: the site is static files, and everything else is on the chain or on your device. Contract addresses come from CREATE2 over the exact code, so the browser can check that the deployed code is this code. There is no deploy key: the site sends that code to the standard CREATE2 deployer from the first user's wallet.
 
 ## Architecture
 
@@ -73,7 +79,8 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | --- | --- |
 | Bills contract | Live on BNB testnet |
 | Pots and Faces contracts | Tested locally. Each goes live at its fixed address when the first person uses it. The proof page shows the current state |
-| Full bill with three real wallets | See [docs/SUBMISSION.md](docs/SUBMISSION.md) |
+| Full bill with three real wallets | Not run yet |
+| Pots, photos and private sending with real wallets | Not run yet |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).
@@ -104,6 +111,6 @@ docs/                  architecture, demo script, submission
 
 ## Credits
 
-Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Film by cottonbro studio on Pexels. Photos from Unsplash, credited on the Terms page.
+Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Photos from Unsplash, credited on the Terms page.
 
 MIT License.

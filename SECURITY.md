@@ -46,9 +46,9 @@ Each bill has a one-time invite key. Joining needs a signature from it tied to t
 
 - 24 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
 - Six people on one bill, inside Zama's per-transaction limits
-- Solhint: no errors. `npm audit`: no known issues in production packages at the time of writing
-- Slither: partial. It could not parse two signature functions. Its findings were reviewed and judged false alarms or intended behaviour
+- Solhint: no errors. `npm audit`: no known issues in the packages the site ships. The tools used to build and test have open advisories, mostly through `solc` and Hardhat. `solc` stays at 0.8.27 because the contract addresses depend on it
+- Slither on all three contracts. It could not read OpenZeppelin's EIP-712 name and version helpers. Its findings were reviewed and judged false alarms or intended behaviour. The most serious label, reentrancy in `Pots.give`, is blocked by `nonReentrant`
 
 ## Not checked yet
 
-A full bill, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer. Slither has not been run on Pots or Faces.
+A full bill, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer.

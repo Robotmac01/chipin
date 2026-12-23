@@ -13,7 +13,8 @@ type Ask = (args: { method: string; params?: unknown }) => Promise<unknown>;
 const asker = (p: EIP1193Provider) => p.request.bind(p) as unknown as Ask;
 
 // Every modern wallet announces itself (EIP-6963). Older ones only set window.ethereum, sometimes late.
-let found: Wallet[] = [];
+const none: Wallet[] = [];
+let found = none;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((l) => l());
 function legacy() {
@@ -33,7 +34,7 @@ if (typeof window !== 'undefined') {
   addEventListener('ethereum#initialized', legacy, { once: true });
   for (const wait of [0, 300, 1000, 3000]) setTimeout(legacy, wait);
 }
-export const useWallets = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => found);
+export const useWallets = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => found, () => none);
 
 const CHOICE = 'chipin-wallet';
 export function remember(id: string) { try { localStorage.setItem(CHOICE, id); } catch { /* Storage blocked. */ } }

@@ -11,7 +11,7 @@
     <meta property="og:description" content="Split the bill by what you can afford. Nobody finds out who paid less." />
     <meta property="og:image" content="https://chipin.local/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script src="/film.js" async></script>
+    <script>if(location.hash&&!/^#(home|how)$/.test(location.hash))document.documentElement.className='inside'</script>
     <link rel="preload" as="image" type="image/webp" href="/photos/hero-tall.webp" media="(max-width: 700px)" fetchpriority="high" />
     <link rel="preload" as="image" type="image/webp" href="/photos/hero.webp" media="(min-width: 700.1px)" fetchpriority="high" />
     <meta property="og:type" content="website" />
@@ -22,7 +22,7 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   </head>
   <body>
-    <div id="curtain" role="status" aria-label="Loading"><svg viewBox="4 4 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6v10L7.5 22.500A10 10 0 0 1 15 6Z"/><path d="M17 6a10 10 0 0 1 9 9H17Z"/><path d="M26 17a10 10 0 0 1-17 7L17 17Z"/></svg></div>
+    <div id="wait" role="status" aria-label="Loading"><svg viewBox="4 4 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6v10L7.5 22.500A10 10 0 0 1 15 6Z"/><path d="M17 6a10 10 0 0 1 9 9H17Z"/><path d="M26 17a10 10 0 0 1-17 7L17 17Z"/></svg></div>
     <div id="root"></div>
     <noscript>Chip In needs JavaScript to encrypt your limit on your device.</noscript>
     <script type="module" src="/src/main.tsx"></script>

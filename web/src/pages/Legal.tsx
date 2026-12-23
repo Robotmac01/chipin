@@ -162,7 +162,7 @@ export function Terms() {
       <h2>No guarantees</h2>
       <p>Chip In is provided as it is. It has not been independently audited, may have faults, and may change or stop. As far as the law allows, we are not responsible for losses from using it.</p>
       <h2>Ownership</h2>
-      <p>The Chip In name and design belong to INDUSTRIALIST. The code is open under the MIT License. The opening film is by cottonbro studio on Pexels. Photos are by Alex Haney, Moses Malik Roldan, Annie Spratt, Romain Gal, Queensland Australia, Apartment Life, Adam Thomas and Christian Agbede on Unsplash. The people in them do not endorse Chip In.</p>
+      <p>The Chip In name and design belong to INDUSTRIALIST. The code is open under the MIT License. Photos are by Alex Haney, Moses Malik Roldan, Annie Spratt, Romain Gal, Queensland Australia, Apartment Life, Adam Thomas and Christian Agbede on Unsplash. The people in them do not endorse Chip In.</p>
       <h2>Contact</h2>
       <p>Message {X}.</p>
     </Doc>

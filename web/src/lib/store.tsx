@@ -42,11 +42,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
   const giveUp = useCallback(() => { turn.current++; setBusy(''); setStep(''); }, []);
   const check = useCallback(async () => {
-    try {
-      const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: [CHIPIN, 'latest'] }) });
-      const { result } = await r.json();
-      setSite(typeof result !== 'string' ? 'offline' : result.length > 2 ? 'on' : 'off');
-    } catch { setSite('offline'); }
+    // A weak line often drops the first try.
+    for (const pause of [800, 2000, 0]) {
+      try {
+        const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: [CHIPIN, 'latest'] }) });
+        const { result } = await r.json();
+        if (typeof result === 'string') return setSite(result.length > 2 ? 'on' : 'off');
+      } catch { /* Try again. */ }
+      if (pause) await new Promise((next) => setTimeout(next, pause));
+    }
+    setSite('offline');
   }, []);
   const clearError = useCallback(() => setError(''), []);
   const connect = useCallback(async (id?: string) => {

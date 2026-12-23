@@ -1,7 +1,6 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { setDraft } from '../lib/book.ts';
 import { Backdrop } from '../ui/Bits.tsx';
-import { Film } from '../ui/Film.tsx';
 import './home.css';
 
 export const OCCASIONS = [
@@ -11,9 +10,13 @@ export const OCCASIONS = [
   { id: 'celebration', name: 'Celebrations', title: 'Celebration', line: 'A gift or a party, without the awkward maths' },
 ];
 
+// The page can be used before the app arrives, so keep an amount typed early.
+const early = typeof document === 'undefined' ? '' : (document.getElementById('total') as HTMLInputElement | null)?.value ?? '';
+
 /** Starts a real bill with the amount already filled in. */
 function Begin() {
   const [amount, setAmount] = useState('');
+  useEffect(() => { if (early) setAmount(early); }, []);
   const go = (e: FormEvent) => { e.preventDefault(); if (amount.trim()) setDraft({ title: '', amount: amount.trim(), payee: '' }); location.hash = '#new'; };
   return (
     <form className="begin" onSubmit={go}>
@@ -40,7 +43,6 @@ export function Home() {
   return (
     <>
       <Backdrop photo="hero" tall="hero-tall" className="hero" first>
-        <Film />
         <div className="hero-copy">
           <h1>Split the bill by what each of you can afford</h1>
           <p>Everyone sets a private limit. The bill gets paid. Nobody finds out who paid less.</p>

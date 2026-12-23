@@ -19,7 +19,6 @@ export default defineConfig({
       chainType: 'l1',
       chainId: 97,
       url: 'https://bsc-testnet.bnbchain.org',
-      accounts: [configVariable('DEPLOYER_PRIVATE_KEY')],
     },
   },
   verify: { etherscan: { apiKey: configVariable('ETHERSCAN_API_KEY') } },

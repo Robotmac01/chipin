@@ -1,9 +1,8 @@
 import '@fontsource-variable/schibsted-grotesk';
 import { type ReactNode, StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { CHIPIN, POTS } from './gen/contract.ts';
-import { liftCurtain } from './lib/curtain.ts';
 import { acceptFromHash } from './lib/invites.ts';
 import { StoreProvider, useStore } from './lib/store.tsx';
 import { Home } from './pages/Home.tsx';
@@ -33,8 +32,9 @@ const INFO = {
   help: lazy(() => legal().then((m) => ({ default: m.Help }))), security: lazy(() => legal().then((m) => ({ default: m.Security }))), privacy: lazy(() => legal().then((m) => ({ default: m.Privacy }))),
   cookies: lazy(() => legal().then((m) => ({ default: m.Cookies }))), terms: lazy(() => legal().then((m) => ({ default: m.Terms }))), accessibility: lazy(() => legal().then((m) => ({ default: m.Accessibility }))),
 };
-// Fetch the other pages while the visitor reads, so every tap opens at once.
-addEventListener('load', () => setTimeout(() => { void legal(); void import('./pages/Overview.tsx'); void import('./pages/New.tsx'); void import('./pages/BillPage.tsx'); }, 2500));
+// Fetch the other pages while the visitor reads, so every tap opens at once. A weak line is left alone.
+const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+if (!line || (!line.saveData && line.effectiveType === '4g' && (line.downlink ?? 9) > 1)) addEventListener('load', () => setTimeout(() => { void legal(); void import('./pages/Overview.tsx'); void import('./pages/New.tsx'); void import('./pages/BillPage.tsx'); }, 2500));
 
 const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', me: 'Your photo', people: 'People', activity: 'Activity', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
 
@@ -81,5 +81,9 @@ function App() {
   return <Page page={name} photo><NotFound /></Page>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><Suspense fallback={null}><App /></Suspense></StoreProvider></StrictMode>);
-void liftCurtain(['', '#home', '#how'].includes(location.hash));
+const root = document.getElementById('root')!, app = <StrictMode><StoreProvider><Suspense fallback={null}><App /></Suspense></StoreProvider></StrictMode>;
+// The home page arrives as finished HTML and is taken over as it stands. Every other page starts empty.
+if (root.firstElementChild && location.pathname === '/' && ['', '#home'].includes(location.hash)) hydrateRoot(root, app);
+else { root.replaceChildren(); createRoot(root).render(app); }
+document.documentElement.classList.remove('inside');
+document.getElementById('wait')?.remove();

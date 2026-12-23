@@ -11,8 +11,7 @@
   },
   "scripts": {
     "compile": "hardhat build",
-    "test": "hardhat test",
-    "deploy:bsc": "hardhat ignition deploy --network bscTestnet ignition/modules/ChipIn.ts"
+    "test": "hardhat test"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",
