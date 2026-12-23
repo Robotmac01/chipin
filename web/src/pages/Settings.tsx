@@ -24,7 +24,7 @@ export function Settings() {
       </div>
       <div className="c5 pile">
         <Panel title="Account"><dl className="set"><div><dt>Wallet</dt><dd className="mono">{api.account}</dd></div><div><dt>Network</dt><dd>{NETWORK.name}</dd></div></dl><button type="button" className="pill" onClick={disconnect}>Disconnect</button></Panel>
-        <Panel title="More"><ul className="due"><li><a href="#me">Your photo and name</a></li><li><a href="#plans">Plans</a></li><li><a href="#pots">Pots</a></li><li><a href="#send">Send or request</a></li><li><a href="#activity">Activity and receipts</a></li><li><a href="#proof">Proof</a></li><li><a href="#check">Connection check</a></li><li><a href="#help">Help</a></li><li><a href="#privacy">Privacy policy</a></li><li><a href="#cookies">Cookie policy</a></li><li><a href="#terms">Terms of use</a></li><li><a href={`${NETWORK.explorer}/address/${CHIPIN}`} target="_blank" rel="noopener noreferrer">Contract on BscScan</a></li></ul></Panel>
+        <Panel title="More"><ul className="due"><li><a href="#activity">History</a></li><li><a href="#me">Your photo and name</a></li><li><a href="#plans">Plans</a></li><li><a href="#pots">Pots</a></li><li><a href="#send">Send or request</a></li><li><a href="#proof">Proof</a></li><li><a href="#check">Connection check</a></li><li><a href="#help">Help</a></li><li><a href="#privacy">Privacy policy</a></li><li><a href="#cookies">Cookie policy</a></li><li><a href="#terms">Terms of use</a></li><li><a href={`${NETWORK.explorer}/address/${CHIPIN}`} target="_blank" rel="noopener noreferrer">Contract on BscScan</a></li></ul></Panel>
       </div>
     </div>
   );

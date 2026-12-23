@@ -1,3 +1,5 @@
+import { announce } from './alerts.ts';
+
 /** Links to your own transactions, kept in this browser. They never hold an amount. */
 export interface Receipt { hash: string; what: string; bill: number; at: number }
 const place = (account: string) => `chipin-receipts-${account.toLowerCase()}`;
@@ -7,5 +9,6 @@ export function receipts(account: string): Receipt[] {
   try { const all = JSON.parse(localStorage.getItem(place(account)) ?? '[]'); return Array.isArray(all) ? all.filter((r) => r && /^0x[0-9a-f]{64}$/i.test(r.hash) && typeof r.what === 'string') : []; } catch { return []; }
 }
 export function keepReceipt(account: string, hash: string, step: string, bill = 0) {
+  announce([{ key: hash, bill, title: NAMES[step] ?? step, text: 'Confirmed on BNB testnet', at: Math.floor(Date.now() / 1000), read: true, to: `https://testnet.bscscan.com/tx/${hash}`, kind: 'tx' }]);
   try { localStorage.setItem(place(account), JSON.stringify([{ hash, what: NAMES[step] ?? step, bill, at: Math.floor(Date.now() / 1000) }, ...receipts(account)].slice(0, 60))); } catch { /* Storage blocked. */ }
 }

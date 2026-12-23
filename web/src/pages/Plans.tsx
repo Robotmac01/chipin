@@ -23,17 +23,6 @@ function said(p: Plan) {
   return need > 0 ? `${need} more ${need === 1 ? 'person' : 'people'} needed` : 'Ready to decide';
 }
 
-/** Everything you can start, in one place. */
-export function Start() {
-  const rows = [
-    ['newplan', 'Find a place', 'Before you go. See what everyone can afford, without asking.', 'M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11zM9.500 10l1.800 1.800 3.200-3.300'],
-    ['new', 'Split a bill', 'Everyone sets a secret limit and pays a fair share.', 'M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9.500 8.500h5M9.500 12.500h5'],
-    ['newpot', 'Start a pot', 'Collect for a gift. Nobody sees who gave what.', 'M5 10h14v7a3.500 3.500 0 0 1-3.500 3.500h-7A3.500 3.500 0 0 1 5 17zM3.500 10h17'],
-    ['send', 'Send or request', 'The amount stays between the two of you.', 'M20 4 3.500 10.500l7 3 3 7zM10.500 13.500 20 4'],
-  ];
-  return <ul className="start-list">{rows.map(([to, name, line, d]) => <li key={to}><a href={`#${to}`}><i><Icon d={d} size={24} /></i><span><b>{name}</b><small>{line}</small></span></a></li>)}</ul>;
-}
-
 export function Plans() {
   const { api, version } = useApp(), now = useNow(30_000), [plans, setPlans] = useState<Plan[]>(), [failed, setFailed] = useState(false);
   useEffect(() => { let on = true; lib().then((l) => l.listPlans(api.account)).then((p) => { if (on) { setPlans(p); setFailed(false); } }, () => on && setFailed(true)); return () => { on = false; }; }, [api, version]);

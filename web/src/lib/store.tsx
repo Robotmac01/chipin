@@ -1,5 +1,7 @@
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CHIPIN } from '../gen/contract.ts';
+import { noteSignIn } from './alerts.ts';
+import { shorten } from './book.ts';
 import { about, details } from './report.ts';
 import type { Api } from './types.ts';
 import { RPC, chosen, onNetwork, useWallets } from './wallet.ts';
@@ -8,7 +10,7 @@ type Site = 'checking' | 'off' | 'on' | 'offline';
 
 interface Store {
   api: Api | null; site: Site; version: number; busy: string; step: string; error: string; report: string;
-  connect(id?: string): Promise<void>; giveUp(): void; disconnect(): void; check(): Promise<void>; clearError(): void;
+  connect(id?: string, quiet?: boolean): Promise<void>; giveUp(): void; disconnect(): void; check(): Promise<void>; clearError(): void;
   run<T>(label: string, task: (onStep: (text: string) => void) => Promise<T>): Promise<T | undefined>;
 }
 const Context = createContext<Store | null>(null);
@@ -54,9 +56,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSite('offline');
   }, []);
   const clearError = useCallback(() => setError(''), []);
-  const connect = useCallback(async (id?: string) => {
+  const connect = useCallback(async (id?: string, quiet = false) => {
     const live = await run('connect', async (onStep) => (await import('./live.ts')).connect(onStep, id));
-    if (live) { setApi(live); note(null); }
+    if (live) { setApi(live); note(null); if (!quiet) noteSignIn(live.account, `${chosen()?.name ?? 'Wallet'}, ${shorten(live.account)}`); }
   }, [run]);
 
   useEffect(() => { void check(); }, [check]);
@@ -66,7 +68,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const provider = chosen()?.provider;
     if (!provider) return;
     let live = true;
-    Promise.all([provider.request({ method: 'eth_accounts' }), onNetwork(provider)]).then(([all, ready]) => { if (live && all.length && ready) void connect(); }, () => {});
+    Promise.all([provider.request({ method: 'eth_accounts' }), onNetwork(provider)]).then(([all, ready]) => { if (live && all.length && ready) void connect(undefined, true); }, () => {});
     return () => { live = false; };
   }, [site, api, wallets, connect]);
 

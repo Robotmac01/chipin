@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { ago, load } from '../lib/alerts.ts';
+import { ago, load, say } from '../lib/alerts.ts';
 import { deadlineLink, nameOf, regulars, reminderLink, saveRegular, setDraft, setName, shorten } from '../lib/book.ts';
 import { photoFor, timeLeft } from '../lib/look.ts';
 import { format, parse } from '../lib/money.ts';
@@ -204,7 +204,7 @@ export function BillPage({ id }: { id: number }) {
               {b.youOrganise && <Button kind="text" busy={busy === 'cancel'} onClick={() => { if (confirm('Cancel this bill? Everyone can take their money back.')) void run('cancel', () => api.cancel(id)); }}>Cancel bill</Button>}
             </div>}
           </section>
-          {news.length > 0 && <section className="bill-news"><h2>Activity</h2><ul className="activity">{news.map((i) => <li key={i.key}><span>{i.text}</span><time dateTime={new Date(i.at * 1000).toISOString()}>{ago(i.at, now)}</time></li>)}</ul></section>}
+          {news.length > 0 && <section className="bill-news"><h2>History</h2><ul className="activity">{news.map((i) => <li key={i.key}><span>{say(i, nameOf)}</span><time dateTime={new Date(i.at * 1000).toISOString()}>{ago(i.at, now)}</time></li>)}</ul></section>}
           {b.status !== 'paid' && b.status !== 'cancelled' && now >= b.deadline + RESCUE_DELAY && <Button kind="quiet" className="bill-late" busy={busy === 'rescue'} onClick={() => run('rescue', () => api.rescue(id))}>Unlock everyone's money</Button>}
         </section>
       </div>

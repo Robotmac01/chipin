@@ -34,7 +34,7 @@ export function Help() {
         ['My wallet does not change network', `Add it yourself in your wallet's network settings. Network ${NETWORK.name}, RPC ${NETWORK.rpc}, chain ID ${NETWORK.id}, symbol ${NETWORK.symbol}.`],
         ['My invite link does not work', 'Open the full link, including everything after the # sign. If it still fails, ask the organiser for a new copy.'],
         ['A payment is stuck', 'Open the bill and choose Continue. Anyone on the bill can finish a split that was interrupted.'],
-        ['Alerts do not arrive', 'Open the bell and turn on alerts, then keep Chip In open in a tab. Some wallet browsers and iPhones do not allow them. The bell shows everything you missed when you come back.'],
+        ['Alerts do not arrive', 'Turn on alerts under More, then keep Chip In open in a tab. Some wallet browsers and iPhones do not allow them. History shows everything you missed when you come back.'],
         ['I changed phone or browser', 'In Settings on the old one, choose Save a backup. On the new one, choose Restore. Bills and money are on the chain, so only names, invite links and regular bills need this.'],
         ['I cannot see a friend\'s photo', 'Open a bill you are both on and choose Introduce everyone. One person does it for the whole table.'],
         ['The organiser disappeared', 'After the deadline anyone can split the bill. Three days later anyone can unlock it so that each person takes their money back.'],
@@ -132,7 +132,7 @@ export function Cookies() {
           <tr><th scope="row">Names</th><td>Shows friends by name instead of address</td></tr>
           <tr><th scope="row">Recent payees</th><td>Saves typing an address again</td></tr>
           <tr><th scope="row">Regular bills</th><td>Starts rent and other repeat bills quickly, including the total you saved</td></tr>
-          <tr><th scope="row">Notifications</th><td>Lists recent updates on your bills and remembers if you turned alerts off</td></tr>
+          <tr><th scope="row">Notifications</th><td>Keeps your history of who joined, what was paid and when you signed in, and remembers if you turned alerts off</td></tr>
           <tr><th scope="row">Transactions</th><td>Links to your own transactions on BscScan, without amounts</td></tr>
           <tr><th scope="row">Theme</th><td>Remembers light or dark</td></tr>
           <tr><th scope="row">First steps</th><td>Remembers that you added test dollars</td></tr>

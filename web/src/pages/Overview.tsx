@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useState } from 'react';
-import { ago, load } from '../lib/alerts.ts';
+import { load } from '../lib/alerts.ts';
 import { useBills, useNow } from '../lib/bills.ts';
 import { funded, markFunded, nameOf, regulars, setDraft, shorten } from '../lib/book.ts';
 import { friends, kinds, locked, months, week } from '../lib/history.ts';
@@ -9,6 +9,7 @@ import { useApp } from '../lib/store.tsx';
 import type { Bill } from '../lib/types.ts';
 import { closeVault, openVault, useVault } from '../lib/vault.ts';
 import { Tick } from '../ui/Bits.tsx';
+import { NewsLine } from '../ui/News.tsx';
 import { Face, useTable } from '../ui/Face.tsx';
 import { Icon, PLUS, Panel } from '../ui/Shell.tsx';
 import { Faces, needsYou, next } from './Bills.tsx';
@@ -80,7 +81,7 @@ export function Overview() {
           <ul className="kinds">{types.map((t, i) => <li key={t.id}><i style={{ background: TONES[i] }} />{t.name}<b>{format(t.paid)}</b></li>)}</ul></> : cover('Grouped by the name of each bill, on this device.')}
       </Panel> : <Panel title="How it stays private" end={<a href="#proof">See proof</a>}><ul className="kinds">{['Your limit is encrypted on this device', 'The split is worked out while encrypted', 'Only your wallet can open your share'].map((t, i) => <li key={t}><i style={{ background: TONES[i] }} />{t}</li>)}</ul></Panel>}</div>
 
-      <div className="c7"><Panel title="Latest" className="flush" end={<a href="#activity">All activity</a>}>{news.length ? <ul className="lines">{news.map((n) => <li key={n.key}><a href={`#bill-${n.bill}`}><i className={`dot ${n.read ? '' : 'is-hot'}`} aria-hidden="true" /><span><b>{n.title}</b><small>{n.text}</small></span><time>{ago(n.at, now)}</time></a></li>)}</ul> : <p className="app-note">Changes on your bills show here.</p>}</Panel></div>
+      <div className="c7"><Panel title="Latest" className="flush" end={<a href="#activity">History</a>}>{news.length ? <ul className="lines">{news.map((n) => <NewsLine key={n.key} a={n} now={now} fresh={!n.read} />)}</ul> : <p className="app-note">When a friend joins or a bill is paid, it shows here.</p>}</Panel></div>
       <div className="c5"><Panel title="Closing this week" end={<small>{days.reduce((n, d) => n + d.bills.length, 0) || 'None'}</small>}>
         <ol className="week">{days.map((d, i) => <li key={i} className={i ? '' : 'is-today'}><small>{d.date.toLocaleDateString('en', { weekday: 'short' })}</small><b>{d.date.getDate()}</b><i className={d.bills.length ? 'has' : ''} /></li>)}</ol>
         <ul className="due">{days.flatMap((d) => d.bills).slice(0, 3).map((b) => <li key={b.id}><a href={`#bill-${b.id}`}>{b.title}</a><span>{timeLeft(b.deadline - now)}</span></li>)}</ul>

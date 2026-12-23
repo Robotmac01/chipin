@@ -43,7 +43,8 @@ In Chip In nobody enters a share. Each person enters only their own limit, and t
 | Pots | Every gift, even from the person who receives the money | [`Pots.sol`](contracts/contracts/Pots.sol) |
 | Faces | Your name and photo, except from people on your bills | [`Faces.sol`](contracts/contracts/Faces.sol) |
 | Send and request | The amount | [`live.ts`](web/src/lib/live.ts) |
-| Overview, records, alerts | Opened on your device only | [`history.ts`](web/src/lib/history.ts), [`vault.ts`](web/src/lib/vault.ts) |
+| Overview, records | Opened on your device only | [`history.ts`](web/src/lib/history.ts), [`vault.ts`](web/src/lib/vault.ts) |
+| Alerts and History | Who joined, by name, and what you signed. Never an amount | [`alerts.ts`](web/src/lib/alerts.ts), [`News.tsx`](web/src/ui/News.tsx) |
 
 ## How Zama is used
 

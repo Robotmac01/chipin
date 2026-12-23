@@ -24,11 +24,11 @@ a, a:hover, button, button:hover { text-decoration: none !important; }
 :root :is(.eye, .secret-hint)::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; mask: var(--look) center / contain no-repeat; }
 :root .secret-hint { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: #f6eaee; color: var(--wine); font-size: .92rem; } :root .secret-hint::before { width: 17px; height: 17px; }
 :root .btn-text { padding-inline: 22px; background: var(--tint); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); } :root .btn-text:hover:not(:disabled) { background: var(--line); } :root .panel > .btn-text { margin-left: 0; }
-:root :is(.naming button, .trouble .copy-report, .toast .copy-report, .alert-top button) { min-height: 40px; padding: 0 16px; border-radius: 999px; background: #f6eaee; color: #741631; font-size: .92rem; font-weight: 620; } :root .trouble .copy-report { margin-top: 10px; }
+:root :is(.naming button, .trouble .copy-report, .toast .copy-report) { min-height: 40px; padding: 0 16px; border-radius: 999px; background: #f6eaee; color: #741631; font-size: .92rem; font-weight: 620; } :root .trouble .copy-report { margin-top: 10px; }
 :root .person small { padding: 4px 12px; border-radius: 999px; background: #f6eaee; color: #741631; font-size: .85rem; font-weight: 600; } :root .person { align-items: center; }
 :root .netinfo button { min-height: 38px; padding-inline: 14px; border-radius: 999px; background: rgb(255 255 255 / .16); }
 :root .bill-top a { min-height: 44px; padding-inline: 18px; border-radius: 999px; background: rgb(255 255 255 / .18); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
-:root[data-app='dark'] .app :is(.secret-hint, .naming button, .copy-report, .alert-top button, .person small) { background: var(--raise); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-app='dark'] .app :is(.secret-hint, .naming button, .copy-report, .person small) { background: var(--raise); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* Links inside a sentence */
 :root :is(.prose :is(p, li) a:not(.more-link), .foot-end p a, .note a) { color: inherit; font-weight: 680; } :root .prose :is(p, li) a:not(.more-link) { padding: 1px 6px; border-radius: 6px; background: #f6eaee; color: #741631; }
