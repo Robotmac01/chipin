@@ -1,6 +1,6 @@
 // Chip In on Cloudflare. It keeps its own full copy of the site in Workers KV, so it works even when the build host is down.
 // The build host is only asked whether there is a newer version.
-const ORIGIN = 'https://chipin-bills.vercel.app', STEP = 12;
+const ORIGIN = 'https://chipin-bills.vercel.app', STEP = 36;
 const fixed = (p) => p.startsWith('/assets/');
 const grab = (path) => fetch(ORIGIN + path, { redirect: 'manual', signal: AbortSignal.timeout(fixed(path) ? 25000 : 6000) });
 // Named files never change, so one copy is enough. Everything else is stored per version.
@@ -36,7 +36,8 @@ async function sync(env) {
   const have = new Set();
   for (const prefix of ['/assets/', version + '/']) { let cursor; do { const l = await env.SITE.list({ prefix, cursor }); l.keys.forEach((k) => have.add(k.name)); cursor = l.list_complete ? undefined : l.cursor; } while (cursor); }
   const missing = files.filter((f) => !have.has(place(f, version))), batch = missing.slice(0, STEP);
-  for (const f of batch) await keep(env, f, version);
+  // Six at a time is the most one run may have open.
+  for (let i = 0; i < batch.length; i += 6) await Promise.all(batch.slice(i, i + 6).map((f) => keep(env, f, version)));
   if (missing.length > batch.length) return { version, left: missing.length - batch.length };
   await keepSafety(env, version);
   await env.SITE.put('now', version);

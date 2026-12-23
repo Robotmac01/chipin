@@ -2,23 +2,22 @@
 
 Split the bill by what each person can afford. Everyone sets a secret limit, the bill gets paid, and nobody finds out who paid less.
 
-**Live:** https://chipin-bills.vercel.app
-**Same site, if your network blocks Vercel:** https://chipin.mobin-api.workers.dev
+**Live:** https://chipin.mobin-api.workers.dev
 **Track:** BNB Privacy Hackathon, Zama track (Confidential Onchain Finance), BNB Smart Chain testnet
 
 ## Check it yourself first
 
 | What | Where |
 | --- | --- |
-| Read any bill as a stranger, no wallet needed | https://chipin-bills.vercel.app/#proof |
-| Run real encryption against the contract, free | https://chipin-bills.vercel.app/#check |
+| Read any bill as a stranger, no wallet needed | https://chipin.mobin-api.workers.dev/#proof |
+| Run real encryption against the contract, free | https://chipin.mobin-api.workers.dev/#check |
 | Contract | [`0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE`](https://testnet.bscscan.com/address/0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE) |
 
 The proof page asks Zama's access list, live, who may open each stored number.
 
 ## For judges: five steps
 
-1. Open [the proof page](https://chipin-bills.vercel.app/#proof). It reads the newest bill and shows who can open what.
+1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
 2. Connect a wallet on BNB testnet and choose **Add $500** for test dollars.
 3. Start a bill and open its link from two more wallets. Each sets a limit. Every wallet needs a little [free test BNB](https://www.bnbchain.org/en/testnet-faucet) for fees.
 4. Split it. The payee gets the exact total and each person gets their change.

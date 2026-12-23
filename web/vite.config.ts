@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// The address people use. Shared links and previews point here.
+const home = 'https://chipin.mobin-api.workers.dev';
 
 export default defineConfig({
   base: '/',
@@ -12,7 +13,7 @@ export default defineConfig({
       handler(html, { bundle }) {
         const font = Object.keys(bundle ?? {}).find((f) => /latin-wght-normal.*woff2$/.test(f) && !f.includes('ext'));
         const worker = Object.keys(bundle ?? {}).find((f) => /encrypt\.worker.*\.js$/.test(f));
-        return { html: host ? html.replaceAll('https://chipin.local', `https://${host}`) : html, tags: [
+        return { html: html.replaceAll('https://chipin.local', home), tags: [
           ...(font ? [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' }, injectTo: 'head-prepend' as const }] : []),
           ...(worker ? [{ tag: 'meta', attrs: { name: 'encryptor', content: `/${worker}` }, injectTo: 'head' as const }] : []),
         ] };
