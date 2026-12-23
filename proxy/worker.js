@@ -1,24 +1,51 @@
-// A second address for Chip In, for networks that cannot reach Vercel. It serves the same live site and stores nothing.
-const ORIGIN = 'https://chipin-bills.vercel.app';
-const PASS = ['accept', 'accept-language', 'if-none-match', 'if-modified-since', 'range'];
+// Chip In on Cloudflare. It keeps its own full copy of the site in Workers KV, so it works even when the build host is down.
+// The build host is only asked whether there is a newer version.
+const ORIGIN = 'https://chipin-bills.vercel.app', STEP = 12;
+const fixed = (p) => p.startsWith('/assets/');
+const grab = (path) => fetch(ORIGIN + path, { redirect: 'manual', signal: AbortSignal.timeout(fixed(path) ? 25000 : 6000) });
+// Named files never change, so one copy is enough. Everything else is stored per version.
+const place = (path, version) => (fixed(path) ? path : version + path);
+
+async function keep(env, path, version) {
+  const res = await grab(path);
+  if (res.status !== 200 && path !== '/404.html') throw new Error(res.status + ' ' + path);
+  const headers = {};
+  for (const [k, v] of res.headers) if (!/^(set-cookie|content-encoding|content-length|transfer-encoding|date|age|server|x-vercel.*|connection|alt-svc|cf-.*|nel|report-to|via|etag|last-modified|accept-ranges)$/.test(k)) headers[k] = v;
+  await env.SITE.put(place(path, version), await res.arrayBuffer(), { metadata: headers });
+}
+// Copies a new version a few files at a time, and switches to it only once every file is here.
+async function sync(env) {
+  const res = await grab('/files.json');
+  if (!res.ok) throw new Error('No file list: ' + res.status);
+  const text = await res.text(), files = JSON.parse(text), sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  const version = [...new Uint8Array(sum)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const now = await env.SITE.get('now');
+  if (now === version) return { version, left: 0 };
+  const have = new Set();
+  for (const prefix of ['/assets/', version + '/']) { let cursor; do { const l = await env.SITE.list({ prefix, cursor }); l.keys.forEach((k) => have.add(k.name)); cursor = l.list_complete ? undefined : l.cursor; } while (cursor); }
+  const missing = files.filter((f) => !have.has(place(f, version))), batch = missing.slice(0, STEP);
+  for (const f of batch) await keep(env, f, version);
+  if (missing.length > batch.length) return { version, left: missing.length - batch.length };
+  await env.SITE.put('now', version);
+  return { version, left: 0, switched: true };
+}
+async function serve(env, request, path, version) {
+  const file = await env.SITE.getWithMetadata(place(path, version), { type: 'stream', cacheTtl: fixed(path) ? 86400 : 300 });
+  return file.value ? new Response(request.method === 'HEAD' ? null : file.value, { headers: file.metadata }) : null;
+}
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
-    const { pathname, search } = new URL(request.url);
-    const headers = new Headers();
-    for (const name of PASS) { const v = request.headers.get(name); if (v) headers.set(name, v); }
-    const keep = pathname.startsWith('/assets/') || pathname.startsWith('/photos/');
-    const target = new URL(pathname.replace(/^\/+/, '/') + search, ORIGIN);
-    for (let go = 1; go <= 3; go++) {
-      try {
-        const page = await fetch(target, { method: request.method, headers, redirect: 'manual', cf: keep ? { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '300-599': 0 } } : undefined });
-        if ((page.status >= 500 || page.status === 429 || page.status === 403) && go < 3) { console.warn('again', page.status, pathname); await page.body?.cancel(); continue; }
-        if (page.status >= 400) console.warn('gave', page.status, pathname, page.headers.get('x-vercel-mitigated'));
-        const out = new Response(page.body, page);
-        out.headers.delete('set-cookie');
-        return out;
-      } catch (e) { console.error('failed', String(e), pathname); }
+    const { pathname } = new URL(request.url), path = pathname === '/' ? '/index.html' : pathname;
+    const version = await env.SITE.get('now', { cacheTtl: 30 });
+    if (version) {
+      const hit = await serve(env, request, path, version);
+      if (hit) return hit;
+      const lost = await serve(env, request, '/404.html', version);
+      if (lost) return new Response(lost.body, { status: 404, headers: lost.headers });
     }
+    try { const res = await grab(path === '/index.html' ? '/' : path), out = new Response(res.body, res); out.headers.delete('set-cookie'); return out; } catch (e) { console.error(String(e), path); }
     return new Response('Chip In is not answering. Try again in a minute.', { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   },
+  async scheduled(event, env) { const r = await sync(env); if (r.left || r.switched) console.log('copy', JSON.stringify(r)); },
 };

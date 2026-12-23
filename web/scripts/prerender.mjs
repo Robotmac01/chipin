@@ -1,5 +1,5 @@
 // Writes the finished home page into index.html. On a weak line it shows in seconds, long before the app arrives.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
@@ -9,4 +9,6 @@ try {
   if (!page.includes(empty)) throw new Error('index.html has no empty root.');
   writeFileSync('dist/index.html', page.replace(empty, () => `<div id="root">${home()}</div>`));
   console.log('Home page written');
+  // The list Cloudflare copies the site from.
+  writeFileSync('dist/files.json', JSON.stringify(readdirSync('dist', { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replace(/^dist/, ''))));
 } finally { await vite.close(); }
