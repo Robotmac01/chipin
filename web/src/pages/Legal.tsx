@@ -99,6 +99,7 @@ export function Privacy() {
       <h2>Who handles your connection</h2>
       <ul>
         <li><b>Vercel</b> hosts this site and may log your IP address and browser type to deliver and protect it.</li>
+        <li><b>Cloudflare</b> carries visits to our workers.dev address and may log the same details.</li>
         <li><b>BNB Smart Chain</b> receives the requests that load bills and send payments, including your IP address.</li>
         <li><b>Zama</b> receives encrypted values and requests to open your own numbers, including your IP address. Its public keys are downloaded from Amazon Web Services.</li>
         <li><b>Your wallet provider</b> has its own privacy policy.</li>

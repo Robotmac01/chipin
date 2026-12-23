@@ -6,7 +6,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | --- | --- |
 | Confidentiality essential to the use case | README, "The problem" and "How Zama is used" |
 | Working BSC testnet deployment | `0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE` |
-| Live web app | https://chipin-bills.vercel.app |
+| Live web app | https://chipin-bills.vercel.app, or https://chipin.mobin-api.workers.dev on networks that block Vercel |
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
 | Three minute video | To record, script in `docs/DEMO-SCRIPT.md` |

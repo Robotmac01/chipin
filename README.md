@@ -3,6 +3,7 @@
 Split the bill by what each person can afford. Everyone sets a secret limit, the bill gets paid, and nobody finds out who paid less.
 
 **Live:** https://chipin-bills.vercel.app
+**Same site, if your network blocks Vercel:** https://chipin.mobin-api.workers.dev
 **Track:** BNB Privacy Hackathon, Zama track (Confidential Onchain Finance), BNB Smart Chain testnet
 
 ## Check it yourself first
@@ -106,6 +107,7 @@ contracts/test/        contract tests
 web/src/lib/           wallet, encryption, proofs, sealing
 web/src/pages/         screens
 web/scripts/           compiles the contracts and prepares media
+proxy/                 second address on Cloudflare
 docs/                  architecture, demo script, submission
 ```
 

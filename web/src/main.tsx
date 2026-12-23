@@ -10,6 +10,7 @@ import { Welcome } from './pages/Welcome.tsx';
 import './styles.css';
 import { Page } from './ui/Frame.tsx';
 import { Shell } from './ui/Shell.tsx';
+import './controls.css';
 
 const legal = () => import('./pages/Legal.tsx');
 const BillPage = lazy(() => import('./pages/BillPage.tsx').then((m) => ({ default: m.BillPage })));

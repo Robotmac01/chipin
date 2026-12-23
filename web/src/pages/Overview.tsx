@@ -65,7 +65,7 @@ export function Overview() {
           <a className="pill on-plate solid" href="#new"><Icon d={PLUS} size={16} />Start a bill</a><a className="pill on-plate" href="#send">Send</a><button type="button" className="pill on-plate" onClick={fund} disabled={Boolean(busy)}>{busy === 'money' ? 'Adding' : 'Add $500'}</button></div></div>
         <p className="figure">{vault ? <><sup>$</sup>{format(vault.balance).slice(1)}</> : <span aria-label="Hidden">••••••</span>}</p>
         <dl><div><dt>Held in open bills</dt><dd>{vault ? format(locked(vault.rows)) : '••••'}</dd></div><div><dt>Paid so far</dt><dd>{vault ? format(paid) : '••••'}</dd></div><div><dt>Bills settled</dt><dd>{bills.filter((b) => b.status === 'paid' && b.joined).length}</dd></div></dl>
-        <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? 'Opening. Sign once in your wallet' : busy === 'money' ? step || 'Confirm in your wallet' : vault ? 'Hide' : 'Show. Only your wallet can open this'}</button>
+        <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? 'Sign once in your wallet' : busy === 'money' ? step || 'Confirm in your wallet' : vault ? 'Hide balance' : 'Show balance'}</button>
       </section>
       <div className="c4"><Stack bills={needsYou(bills)} now={now} /></div>
 
