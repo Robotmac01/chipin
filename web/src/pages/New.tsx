@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { clearDraft, nameOf, payees, rememberPayee, shorten, takeDraft } from '../lib/book.ts';
 import { photoFor } from '../lib/look.ts';
 import { MAX_TOTAL, format, parse } from '../lib/money.ts';
+import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { Items } from '../ui/Items.tsx';
 import { OCCASIONS } from './Home.tsx';
@@ -62,7 +63,7 @@ export function New({ occasion }: { occasion?: string }) {
       </fieldset>
       <fieldset><legend>Time to join</legend><div className="chips times">{WINDOWS.map(([v, label]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)}>{label}</button>)}</div></fieldset>
       <button className="btn btn-main" disabled={busy === 'create'} aria-busy={busy === 'create'}>{busy === 'create' ? step || 'Creating' : 'Create bill'}</button>
-      {busy === 'create' && <small role="status">{step === 'Confirm in your wallet' ? 'Open your wallet if nothing appears.' : 'This can take a minute or two the first time. Keep this page open.'}</small>}
+      {busy === 'create' && <small role="status">{step === 'Confirm in your wallet' ? isGuest() ? 'Creating your bill.' : 'Open your wallet if nothing appears.' : 'This can take a minute or two the first time. Keep this page open.'}</small>}
     </form>
     <aside className="preview" aria-label="Preview">
       <img src={`/photos/${photoFor(title)}.webp?2`} alt="" />

@@ -4,6 +4,7 @@ import { nameOf, payees, rememberPayee, shorten } from '../lib/book.ts';
 import { timeLeft } from '../lib/look.ts';
 import { MAX_TOTAL, format, parse } from '../lib/money.ts';
 import type { Pot } from '../lib/pots.ts';
+import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { Button, QrCode, Secret } from '../ui/Bits.tsx';
 import { Face, FaceRow } from '../ui/Face.tsx';
@@ -62,7 +63,7 @@ export function NewPot() {
         <fieldset><legend>Open for</legend><div className="chips times">{WINDOWS.map(([v, label]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)}>{label}</button>)}</div></fieldset>
         {problem && <small className="problem" role="alert">{problem}</small>}
         <button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'newpot'}>{busy === 'newpot' ? step || 'Creating' : 'Create pot'}</button>
-        {busy === 'newpot' && <small role="status">Open your wallet if nothing appears.</small>}
+        {busy === 'newpot' && <small role="status">{isGuest() ? 'This can take a minute.' : 'Open your wallet if nothing appears.'}</small>}
       </form>
       <aside className="preview pot-preview" aria-label="Preview"><h2>{title.trim() || 'Your pot'}</h2><strong>{parse(goal) ? format(parse(goal)!) : 'Any amount'}</strong><p>Three to thirty people can give. Amounts stay secret, even from {payee ? who(payee, api.account).replace('You', 'you') : 'the person who gets it'}.</p></aside>
     </div>

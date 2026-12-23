@@ -3,6 +3,7 @@ import { useBills } from '../lib/bills.ts';
 import { nameOf, shorten } from '../lib/book.ts';
 import { friends } from '../lib/history.ts';
 import { MAX_TOTAL, format, parse } from '../lib/money.ts';
+import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { NETWORK } from '../lib/wallet.ts';
 import { Button, Tick } from '../ui/Bits.tsx';
@@ -40,7 +41,7 @@ function Pay({ to: first = '', cents: asked, note }: { to?: string; cents: numbe
           <div className="field"><label htmlFor="much">Amount</label><input id="much" className="big-input" value={amount} onChange={(e) => { setAmount(e.target.value); setProblem(''); }} placeholder="$0" inputMode="decimal" autoComplete="off" /></div>
           {problem && <small className="problem" role="alert">{problem}</small>}
           <button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'send'}>{busy === 'send' ? 'Sealing the amount' : 'Send'}</button>
-          {busy === 'send' && <small role="status">This can take a minute. Watch for your wallet.</small>}
+          {busy === 'send' && <small role="status">This can take a minute.{!isGuest(api.account) && ' Watch for your wallet.'}</small>}
         </form>
       </Panel></div>
       <div className="c5"><Panel title="Who can see it"><ul className="ticks-list"><li><Tick />Your friend can open the amount</li><li><Tick />You can open the amount</li><li><Tick />Everyone else sees two addresses and no amount</li></ul></Panel></div>

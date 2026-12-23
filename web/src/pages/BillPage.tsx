@@ -3,6 +3,7 @@ import { ago, load, say } from '../lib/alerts.ts';
 import { deadlineLink, nameOf, regulars, reminderLink, saveRegular, setDraft, setName, shorten } from '../lib/book.ts';
 import { photoFor, timeLeft } from '../lib/look.ts';
 import { format, parse } from '../lib/money.ts';
+import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { type Bill, MAX_CHECKS, MAX_PEOPLE, MIN_PEOPLE, type Mine, RESCUE_DELAY, type Step } from '../lib/types.ts';
 import { Button, Hidden, QrCode, Secret, Tick } from '../ui/Bits.tsx';
@@ -103,7 +104,9 @@ export function BillPage({ id }: { id: number }) {
     const cents = parse(amount);
     if (!cents) return setProblem('Enter an amount, like 80 or 45.50.');
     setProblem('');
-    await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); setOpen(true); setMine(await api.mine(id)); });
+    const first = !bill?.joined, ok = await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); setOpen(true); setMine(await api.mine(id)); return true; });
+    // Someone who typed a name wants friends to see it. If this fails they are still on the bill, and can do it from their page.
+    if (ok && first && isGuest(api.account)) await run('name', async (onStep) => { try { onStep('Showing your name to the table'); await (await import('../lib/faces.ts')).sayWho(api.kit, id, () => {}); } catch { /* Optional. */ } });
   }
   async function split() {
     setShort(false);
@@ -120,7 +123,7 @@ export function BillPage({ id }: { id: number }) {
       {problem && <small className="problem" role="alert">{problem}</small>}
       <LimitHelp onPick={(a) => { setAmount(a); setProblem(''); }} />
       <button className="btn btn-main" disabled={busy === 'chip'} aria-busy={busy === 'chip'}>{busy === 'chip' ? 'Sealing your limit' : action}</button>
-      {busy === 'chip' && <small role="status">This can take a minute. Keep this page open and watch for your wallet.</small>}
+      {busy === 'chip' && <small role="status">This can take a minute. Keep this page open{isGuest(api.account) ? '.' : ' and watch for your wallet.'}</small>}
     </form>
   );
 

@@ -42,6 +42,14 @@ Each bill has a one-time invite key. Joining needs a signature from it tied to t
 
 Places and prices are public. Budgets stay sealed and each opens only to the person who set it. The result shows which two listed prices the lowest budget falls between, so a list with close prices says more than one with wide gaps. If everyone else in a group shares notes, they can tell that the result came from the remaining person. A plan needs three people, allows four options at most and can be asked once. It holds no money.
 
+## Accounts without a wallet
+
+- The key is made in the browser and stored there. It is sent nowhere and is left out of backups. The only copy is the account link, whose key sits after the `#`, so it never reaches a server. The app removes it from the address bar on opening.
+- Whoever has the link has the account, and nobody can recover a lost one. This is for test money only.
+- The fee wallet makes its own key inside a Cloudflare Durable Object and has no way to show it. It only sends a fixed small amount of test BNB, at most 6 times a day to one account, 30 for one visitor and 200 in total. Someone could still use up the day's total, and then new people need a wallet until the next day.
+- Visitors are counted by a daily hash of their IP address. Only the latest day is kept.
+- Accounts it pays for can be linked to it on the public chain. That shows someone joined this way, not what they paid.
+
 ## Website
 
 `web/vercel.json` sets a strict content security policy, HSTS, framing denial and no referrer. No analytics, cookies or third-party scripts. Bill names are always shown as text.

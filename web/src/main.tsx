@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { CHIPIN, PLANS, POTS } from './gen/contract.ts';
 import { acceptFromHash } from './lib/invites.ts';
+import { parseLink } from './lib/pass.ts';
 import { StoreProvider, useStore } from './lib/store.tsx';
 import { Home } from './pages/Home.tsx';
 import { Welcome } from './pages/Welcome.tsx';
@@ -34,6 +35,7 @@ const Proof = lazy(() => import('./pages/Proof.tsx').then((m) => ({ default: m.P
 const New = lazy(() => import('./pages/New.tsx').then((m) => ({ default: m.New })));
 const Check = lazy(() => import('./pages/Check.tsx').then((m) => ({ default: m.Check })));
 const NotFound = lazy(() => legal().then((m) => ({ default: m.NotFound })));
+const Account = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.Account })));
 const INFO = {
   help: lazy(() => legal().then((m) => ({ default: m.Help }))), security: lazy(() => legal().then((m) => ({ default: m.Security }))), privacy: lazy(() => legal().then((m) => ({ default: m.Privacy }))),
   cookies: lazy(() => legal().then((m) => ({ default: m.Cookies }))), terms: lazy(() => legal().then((m) => ({ default: m.Terms }))), accessibility: lazy(() => legal().then((m) => ({ default: m.Accessibility }))),
@@ -42,11 +44,18 @@ const INFO = {
 const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
 if (!line || (!line.saveData && line.effectiveType === '4g' && (line.downlink ?? 9) > 1)) addEventListener('load', () => setTimeout(() => { void legal(); void import('./pages/Overview.tsx'); void import('./pages/New.tsx'); void import('./pages/BillPage.tsx'); }, 2500));
 
-const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', plans: 'Plans', newplan: 'Find a place', plan: 'Plan', me: 'Your photo', people: 'People', activity: 'History', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
+const TITLES: Record<string, string> = { app: 'Overview', bills: 'Your bills', send: 'Send or request', pots: 'Pots', newpot: 'Start a pot', pot: 'Pot', plans: 'Plans', newplan: 'Find a place', plan: 'Plan', me: 'You', account: 'Open your account', people: 'People', activity: 'History', proof: 'Proof', settings: 'Settings', new: 'Start a bill', bill: 'Bill', help: 'Help', check: 'Connection check', security: 'Security', privacy: 'Privacy policy', cookies: 'Cookie policy', terms: 'Terms of use', accessibility: 'Accessibility', lost: 'Page not found' };
 
+let opened: { key: `0x${string}`; name: string } | null = null;
 function readRoute(): string[] {
   if (location.pathname !== '/' && location.pathname !== '/index.html') return ['lost'];
   const parts = location.hash.slice(1).split('-');
+  if (parts[0] === 'account') {
+    // The link is a key, so it leaves the address bar and the history at once.
+    const link = parseLink(parts);
+    if (link) { opened = link; history.replaceState(null, '', '#account'); }
+    return ['account'];
+  }
   if (parts[0] === 'start') return ['app'];
   if (parts[0] === 'gift') { const id = acceptFromHash(POTS.toLowerCase(), parts, 'pot'); return id ? ['pot', String(id)] : ['lost']; }
   if (parts[0] === 'pick') { const id = acceptFromHash(PLANS.toLowerCase(), parts, 'plan'); return id ? ['plan', String(id)] : ['lost']; }
@@ -74,6 +83,7 @@ function App() {
   const Info = Object.hasOwn(INFO, page) ? INFO[page as keyof typeof INFO] : null;
   const name = page || 'home';
   useEffect(() => { if (page === 'how') document.getElementById('how')?.scrollIntoView(); }, [page]);
+  if (name === 'account') return <Page page={name} photo quiet><Account link={opened} /></Page>;
   if (name === 'home' || name === 'how') return <Page page={name} photo footer><Home /></Page>;
   if (Info) return <Page page={name} footer><Info /></Page>;
   const inside: Record<string, () => ReactNode> = {

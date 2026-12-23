@@ -21,7 +21,8 @@ export function Help() {
     <Doc id="help" title="Help" lead="Set up once, then split in under a minute.">
       <h2>Get started</h2>
       <ol className="numbered">
-        <li>Install MetaMask, Rabby or another wallet that lets you add test networks.</li>
+        <li>Type your name. Chip In makes you a test account and covers the network fee. That is all you need.</li>
+        <li>To use your own wallet instead, install MetaMask, Rabby or another wallet that lets you add test networks.</li>
         <li>Get free test BNB from the <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">BNB Chain faucet</a>. It pays the network fees.</li>
         <li>Open Chip In inside your wallet and connect.</li>
         <li>On Overview, choose Add $500 to get test dollars.</li>
@@ -30,6 +31,9 @@ export function Help() {
       <Questions items={FAQ} />
       <h2>Fix a problem</h2>
       <Questions items={[
+        ['How do I know my account?', 'It has the name you typed, its own picture and its own address. Tap your picture at the top to see all three.'],
+        ['How do I get back into my account?', 'Open Chip In in the same browser and choose Continue. For another phone, or in case you lose this one, tap your picture and save your account link. Opening that link opens the account. Nobody can recover an account without it, including us.'],
+        ['I am not offered an account', 'Chip In could not cover network fees at that moment. Try later, or connect a wallet.'],
         ['My wallet is not found', 'Phone browsers cannot see your wallet. Open Chip In from the browser inside your wallet app.'],
         ['My wallet does not change network', `Add it yourself in your wallet's network settings. Network ${NETWORK.name}, RPC ${NETWORK.rpc}, chain ID ${NETWORK.id}, symbol ${NETWORK.symbol}.`],
         ['My invite link does not work', 'Open the full link, including everything after the # sign. If it still fails, ask the organiser for a new copy.'],
@@ -74,6 +78,7 @@ export function Security() {
       </ul>
       <h2>What people can still learn</h2>
       <ul>
+        <li>An account made without a wallet is only as safe as the browser it lives in. Use it for test money only.</li>
         <li>Wallet addresses, bill names, payees and times are public.</li>
         <li>Everyone on a bill can see its total.</li>
         <li>If you pay more than an even share, you know somebody paid less, but not who.</li>
@@ -101,7 +106,7 @@ export function Privacy() {
       <h2>Who handles your connection</h2>
       <ul>
         <li><b>Vercel</b> hosts this site and may log your IP address and browser type to deliver and protect it.</li>
-        <li><b>Cloudflare</b> serves the site you are reading and may log the same details.</li>
+        <li><b>Cloudflare</b> serves the site you are reading and may log the same details. When we cover a network fee, it counts requests with a daily code made from your IP address, and keeps the latest day only.</li>
         <li><b>BNB Smart Chain</b> receives the requests that load bills and send payments, including your IP address.</li>
         <li><b>Zama</b> receives encrypted values and requests to open your own numbers, including your IP address. Its public keys are downloaded from Amazon Web Services.</li>
         <li><b>Your wallet provider</b> has its own privacy policy.</li>
@@ -136,6 +141,7 @@ export function Cookies() {
           <tr><th scope="row">Transactions</th><td>Links to your own transactions on BscScan, without amounts</td></tr>
           <tr><th scope="row">Theme</th><td>Remembers light or dark</td></tr>
           <tr><th scope="row">First steps</th><td>Remembers that you added test dollars</td></tr>
+          <tr><th scope="row">Your account</th><td>If you joined without a wallet, the key to your test account. It never leaves this browser unless you save its link</td></tr>
           <tr><th scope="row">Wallet choice</th><td>Reconnects the wallet you used last</td></tr>
           <tr><th scope="row">Signed out</th><td>Remembers that you disconnected your wallet</td></tr>
           <tr><th scope="row">Encryption keys and permits</th><td>Lets you open your own numbers without signing every time</td></tr>
@@ -152,13 +158,13 @@ export function Terms() {
   return (
     <Doc id="terms" title="Terms of use" lead="By using Chip In you agree to these terms." dated>
       <h2>What Chip In is</h2>
-      <p>A tool for splitting a bill between people who know each other. It runs on a test network. It is not a bank, wallet or payment company, and it never holds your keys.</p>
+      <p>A tool for splitting a bill between people who know each other. It runs on a test network. It is not a bank, wallet or payment company, and it never holds your keys. If you join without a wallet, the key to your account is made and kept in your browser.</p>
       <h2>Test money only</h2>
       <p>Test dollars have no value. Do not send real funds to any address shown here. We cannot recover them.</p>
       <h2>Your part</h2>
       <ul>
         <li>Be 18 or over and follow the law where you live.</li>
-        <li>Keep your wallet and recovery phrase safe.</li>
+        <li>Keep your wallet and recovery phrase safe. If you use a Chip In account, keep its link private. Anyone who has it can use the account.</li>
         <li>Check who gets paid before you join. A paid bill cannot be reversed.</li>
         <li>Do not use Chip In to deceive, harass or launder money.</li>
       </ul>

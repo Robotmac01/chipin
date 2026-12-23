@@ -1,18 +1,21 @@
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CHIPIN } from '../gen/contract.ts';
 import { noteSignIn } from './alerts.ts';
-import { shorten } from './book.ts';
+import { markFunded, setName, shorten } from './book.ts';
+import { type Pass, isGuest } from './pass.ts';
 import { about, details } from './report.ts';
 import type { Api } from './types.ts';
-import { RPC, chosen, onNetwork, useWallets } from './wallet.ts';
+import { RPC, chosen, onNetwork, remember, useWallets } from './wallet.ts';
 
 type Site = 'checking' | 'off' | 'on' | 'offline';
 
 interface Store {
   api: Api | null; site: Site; version: number; busy: string; step: string; error: string; report: string;
-  connect(id?: string, quiet?: boolean): Promise<void>; giveUp(): void; disconnect(): void; check(): Promise<void>; clearError(): void;
+  connect(id?: string, quiet?: boolean): Promise<void>; begin(name: string): Promise<void>; giveUp(): void; disconnect(): void; check(): Promise<void>; clearError(): void;
   run<T>(label: string, task: (onStep: (text: string) => void) => Promise<T>): Promise<T | undefined>;
 }
+/** A Chip In account has no wallet app to open, so nobody is told to look for one. */
+const plain = (text: string) => (isGuest() ? text.replace(/^Approve the connection in your wallet$/, 'Opening your account').replace(/\.? ?Confirm in your wallet$/, '') || 'Sending' : text);
 const Context = createContext<Store | null>(null);
 const STAY_OUT = 'chipin-signed-out';
 const note = (value: string | null) => { try { value ? localStorage.setItem(STAY_OUT, value) : localStorage.removeItem(STAY_OUT); } catch { /* Storage blocked. */ } };
@@ -40,7 +43,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setError('');
     setReport('');
     at.current = '';
-    try { const result = await task((text) => { if (current()) { at.current = text; setStep(text); } }); return current() ? result : undefined; } catch (e) { const text = (await import('./live.ts')).explain(e); if (current()) { setError(text); if (text.startsWith('You cancelled')) setTimeout(() => { if (current()) setError(''); }, 6000); else setReport(`${label}${at.current && `, ${at.current}`}\n${details(e)}\n${about()}`); } } finally { if (current()) { setBusy(''); setStep(''); } }
+    try { const result = await task((said) => { const text = plain(said); if (current()) { at.current = text; setStep(text); } }); return current() ? result : undefined; } catch (e) { const text = (await import('./live.ts')).explain(e); if (current()) { setError(text); if (text.startsWith('You cancelled')) setTimeout(() => { if (current()) setError(''); }, 6000); else setReport(`${label}${at.current && `, ${at.current}`}\n${details(e)}\n${about()}`); } } finally { if (current()) { setBusy(''); setStep(''); } }
   }, []);
   const giveUp = useCallback(() => { turn.current++; setBusy(''); setStep(''); }, []);
   const check = useCallback(async () => {
@@ -61,6 +64,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (live) { setApi(live); note(null); if (!quiet) noteSignIn(live.account, `${chosen()?.name ?? 'Wallet'}, ${shorten(live.account)}`); }
   }, [run]);
 
+  /** For someone without a wallet. Makes an account here, covers its first fee and gives it test dollars. */
+  const begin = useCallback(async (name: string) => {
+    const live = await run('connect', async (onStep) => {
+      onStep('Making your account');
+      const [sign, chain] = await Promise.all([import('./sign.ts'), import('./live.ts')]), pass: Pass = sign.current() ?? sign.makePass(name);
+      remember('pass');
+      setName(pass.address, pass.name);
+      onStep('Covering your network fee');
+      await sign.cover(pass.address);
+      const live = await chain.connect(onStep, 'pass');
+      onStep('Adding $500 in test dollars');
+      // The account works without them, and Overview offers them again.
+      try { await live.addTestMoney(); markFunded(live.account); } catch { /* Shown on Overview. */ }
+      return live;
+    });
+    if (live) { setApi(live); note(null); noteSignIn(live.account, `Your account, ${shorten(live.account)}`); }
+  }, [run]);
   useEffect(() => { void check(); }, [check]);
   // Come straight back in if this wallet already trusts the site. Never open a wallet prompt nobody asked for.
   useEffect(() => {
@@ -73,8 +93,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [site, api, wallets, connect]);
 
   const store = useMemo<Store>(() => ({
-    api, site, version, busy, step, error, report, run, connect, giveUp, check, clearError, disconnect: () => { setApi(null); note('1'); },
-  }), [api, site, version, busy, step, error, report, run, connect, giveUp, check, clearError]);
+    api, site, version, busy, step, error, report, run, connect, begin, giveUp, check, clearError, disconnect: () => { setApi(null); note('1'); },
+  }), [api, site, version, busy, step, error, report, run, connect, begin, giveUp, check, clearError]);
   return <Context.Provider value={store}>{children}</Context.Provider>;
 }
 

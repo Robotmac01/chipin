@@ -1,5 +1,8 @@
 // Chip In on Cloudflare. It keeps its own full copy of the site in Workers KV, so it works even when the build host is down.
 // The build host is only asked whether there is a newer version.
+import { gas } from './purse.js';
+export { Purse } from './purse.js';
+
 const ORIGIN = 'https://chipin-bills.vercel.app', STEP = 36;
 const fixed = (p) => p.startsWith('/assets/');
 const grab = (path) => fetch(ORIGIN + path, { redirect: 'manual', signal: AbortSignal.timeout(fixed(path) ? 25000 : 6000) });
@@ -49,6 +52,7 @@ async function serve(env, request, path, version) {
 }
 export default {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/gas') return gas(request, env);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const { pathname } = new URL(request.url), path = pathname === '/' ? '/index.html' : pathname;
     const version = await env.SITE.get('now', { cacheTtl: 30 });

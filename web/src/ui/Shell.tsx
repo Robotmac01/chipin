@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { nameOf, shorten } from '../lib/book.ts';
+import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { Mark } from './Bits.tsx';
 import { Face } from './Face.tsx';
@@ -45,7 +46,7 @@ export function Shell({ page, id, children }: { page: string; id?: string; child
         <nav aria-label="App">{NAV.map(item)}</nav>
         <div className="rail-end">{item(SETTINGS)}
           <details className="me"><summary><Face address={api.account} you size={36} /><span><b>{nameOf(api.account) || shorten(api.account)}</b><small>BNB testnet</small></span></summary>
-            <div><a href="/#me">Your photo</a><button type="button" onClick={() => navigator.clipboard?.writeText(api.account)}>Copy address</button><a href="/#home">Chip In website</a><button type="button" onClick={disconnect}>Disconnect</button></div></details>
+            <div><a href="/#me">Your photo</a><button type="button" onClick={() => navigator.clipboard?.writeText(api.account)}>Copy address</button><a href="/#home">Chip In website</a><button type="button" onClick={disconnect}>{isGuest(api.account) ? 'Sign out' : 'Disconnect'}</button></div></details>
         </div>
       </aside>
       <div className="app-body" inert={menu}>

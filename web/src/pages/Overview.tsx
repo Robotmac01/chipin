@@ -5,10 +5,12 @@ import { funded, markFunded, nameOf, regulars, setDraft, shorten } from '../lib/
 import { friends, kinds, locked, months, week } from '../lib/history.ts';
 import { timeLeft } from '../lib/look.ts';
 import { format } from '../lib/money.ts';
+import { isGuest, readPass } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import type { Bill } from '../lib/types.ts';
 import { closeVault, openVault, useVault } from '../lib/vault.ts';
 import { Tick } from '../ui/Bits.tsx';
+import { Keep } from '../ui/Keep.tsx';
 import { NewsLine } from '../ui/News.tsx';
 import { Face, useTable } from '../ui/Face.tsx';
 import { Icon, PLUS, Panel } from '../ui/Shell.tsx';
@@ -19,7 +21,7 @@ import { PotLines, usePots } from './Pots.tsx';
 function FirstSteps({ bills, hasMoney, onFund, busy }: { bills: Bill[]; hasMoney: boolean; onFund: () => void; busy: boolean }) {
   const mine = bills.filter((b) => b.youOrganise), latest = mine.find((b) => b.status === 'open') ?? mine[0];
   const steps: [string, string, boolean, ReactNode][] = [
-    ['Get test dollars', 'Free. Your wallet asks you to confirm a few times.', hasMoney || bills.some((b) => b.joined), <button type="button" className="pill pill-main" onClick={onFund} disabled={busy}>{busy ? 'Adding' : 'Add $500'}</button>],
+    ['Get test dollars', isGuest() ? 'Free. It takes a few seconds.' : 'Free. Your wallet asks you to confirm a few times.', hasMoney || bills.some((b) => b.joined), <button type="button" className="pill pill-main" onClick={onFund} disabled={busy}>{busy ? 'Adding' : 'Add $500'}</button>],
     ['Start a bill', 'Name it, add the total and who gets paid.', mine.length > 0, <a className="pill pill-main" href="#new">Start</a>],
     ['Fill three seats', 'Three people is the fewest that keeps a limit secret.', bills.some((b) => b.people.length >= 3), latest && <a className="pill pill-main" href={`#bill-${latest.id}`}>Invite</a>],
     ['Split it', 'Everyone pays what they can. The payee gets it all.', false, latest && <a className="pill pill-main" href={`#bill-${latest.id}`}>Open</a>],
@@ -61,12 +63,13 @@ export function Overview() {
   const cover = (what: string) => <div className="covered"><Icon d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /><p>{what}</p><button type="button" className="pill" onClick={show} disabled={Boolean(busy)}>{busy === 'vault' ? 'Opening' : 'Show my numbers'}</button></div>;
   return (
     <div className="grid12">
+      {isGuest(api.account) && !readPass()?.kept && <Keep brief />}
       <section className="plate c8" aria-label="Your money">
         <div className="plate-top"><h2>Available to spend</h2><div>
           <a className="pill on-plate solid" href="#new"><Icon d={PLUS} size={16} />Start a bill</a><a className="pill on-plate" href="#send">Send</a><button type="button" className="pill on-plate" onClick={fund} disabled={Boolean(busy)}>{busy === 'money' ? 'Adding' : 'Add $500'}</button></div></div>
         <p className="figure">{vault ? <><sup>$</sup>{format(vault.balance).slice(1)}</> : <span aria-label="Hidden">••••••</span>}</p>
         <dl><div><dt>Held in open bills</dt><dd>{vault ? format(locked(vault.rows)) : '••••'}</dd></div><div><dt>Paid so far</dt><dd>{vault ? format(paid) : '••••'}</dd></div><div><dt>Bills settled</dt><dd>{bills.filter((b) => b.status === 'paid' && b.joined).length}</dd></div></dl>
-        <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? 'Sign once in your wallet' : busy === 'money' ? step || 'Confirm in your wallet' : vault ? 'Hide balance' : 'Show balance'}</button>
+        <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? isGuest() ? 'Opening' : 'Sign once in your wallet' : busy === 'money' ? step || 'Adding test dollars' : vault ? 'Hide balance' : 'Show balance'}</button>
       </section>
       <div className="c4"><Stack bills={needsYou(bills)} now={now} /></div>
 
@@ -79,7 +82,7 @@ export function Overview() {
       <div className="c5">{settled ? <Panel title="Where it went" end={vault && <b>{format(paid)}</b>}>
         {vault ? <><div className="split-bar" aria-hidden="true">{types.map((t, i) => t.paid > 0 && <i key={t.id} style={{ flexGrow: t.paid, background: TONES[i] }} />)}</div>
           <ul className="kinds">{types.map((t, i) => <li key={t.id}><i style={{ background: TONES[i] }} />{t.name}<b>{format(t.paid)}</b></li>)}</ul></> : cover('Grouped by the name of each bill, on this device.')}
-      </Panel> : <Panel title="How it stays private" end={<a href="#proof">See proof</a>}><ul className="kinds">{['Your limit is encrypted on this device', 'The split is worked out while encrypted', 'Only your wallet can open your share'].map((t, i) => <li key={t}><i style={{ background: TONES[i] }} />{t}</li>)}</ul></Panel>}</div>
+      </Panel> : <Panel title="How it stays private" end={<a href="#proof">See proof</a>}><ul className="kinds">{['Your limit is encrypted on this device', 'The split is worked out while encrypted', 'Only you can open your share'].map((t, i) => <li key={t}><i style={{ background: TONES[i] }} />{t}</li>)}</ul></Panel>}</div>
 
       <div className="c7"><Panel title="Latest" className="flush" end={<a href="#activity">History</a>}>{news.length ? <ul className="lines">{news.map((n) => <NewsLine key={n.key} a={n} now={now} fresh={!n.read} />)}</ul> : <p className="app-note">When a friend joins or a bill is paid, it shows here.</p>}</Panel></div>
       <div className="c5"><Panel title="Closing this week" end={<small>{days.reduce((n, d) => n + d.bills.length, 0) || 'None'}</small>}>

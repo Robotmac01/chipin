@@ -223,6 +223,8 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
 }
 
 const REASONS: Record<string, string> = {
+  FeeHelpBusy: 'Chip In could not cover the network fee just now. Try again in a minute.',
+  FeeLimitReached: 'Too many new accounts today. Try again tomorrow, or connect a wallet.',
   InvalidInvite: 'This invite does not match. Ask for a new link.',
   BillFull: 'This bill already has six people.',
   PotFull: 'This pot already has thirty people.',

@@ -18,8 +18,8 @@ The proof page asks Zama's access list, live, who may open each stored number.
 ## For judges: five steps
 
 1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
-2. Connect a wallet on BNB testnet and choose **Add $500** for test dollars.
-3. Start a bill and open its link from two more wallets. Each sets a limit. Every wallet needs a little [free test BNB](https://www.bnbchain.org/en/testnet-faucet) for fees.
+2. Open [the app](https://chipin.mobin-api.workers.dev/#app) and type a name. It makes a test account, covers the network fee and adds $500 in test dollars. No wallet needed, or use your own.
+3. Start a bill and open its link in two more browsers or private windows. Type a name in each and set a limit.
 4. Split it. The payee gets the exact total and each person gets their change.
 5. Open the proof page again. The limits and shares are still closed.
 
@@ -43,6 +43,7 @@ In Chip In nobody enters a share. Each person enters only their own limit, and t
 | Faces | Your name and photo, except from people on your bills | [`Faces.sol`](contracts/contracts/Faces.sol) |
 | Send and request | The amount | [`live.ts`](web/src/lib/live.ts) |
 | Overview, records | Opened on your device only | [`history.ts`](web/src/lib/history.ts), [`vault.ts`](web/src/lib/vault.ts) |
+| Join without a wallet | The key to your test account, which stays in your browser | [`pass.ts`](web/src/lib/pass.ts), [`sign.ts`](web/src/lib/sign.ts), [`purse.js`](proxy/purse.js) |
 | Alerts and History | Who joined, by name, and what you signed. Never an amount | [`alerts.ts`](web/src/lib/alerts.ts), [`News.tsx`](web/src/ui/News.tsx) |
 
 ## How Zama is used
@@ -58,7 +59,7 @@ Encryption is the product here, not an addition to it.
 
 ## How BNB Chain is used
 
-The contracts run on BNB Smart Chain testnet. There is no server or database: the site is static files, and everything else is on the chain or on your device. Contract addresses come from CREATE2 over the exact code, so the browser can check that the deployed code is this code. There is no deploy key: the site sends that code to the standard CREATE2 deployer from the first user's wallet.
+The contracts run on BNB Smart Chain testnet. There is no user database: the site is static files, and everything else is on the chain or on your device. One small Cloudflare object pays network fees for people without a wallet. It never sees a limit, a share or a key. Contract addresses come from CREATE2 over the exact code, so the browser can check that the deployed code is this code. There is no deploy key: the site sends that code to the standard CREATE2 deployer from the first user's wallet.
 
 ## Architecture
 
@@ -99,7 +100,7 @@ cd ../web && npm install && npm test && npm run dev
 
 ## Tests
 
-32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 24 site tests cover the split rule, records, alerts, backup and photo sealing.
+32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 35 site tests cover the split rule, records, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
 
 ## Layout
 
@@ -109,7 +110,7 @@ contracts/test/        contract tests
 web/src/lib/           wallet, encryption, proofs, sealing
 web/src/pages/         screens
 web/scripts/           compiles the contracts and prepares media
-proxy/                 the Cloudflare address, which keeps its own copy of the site
+proxy/                 the Cloudflare address, which keeps its own copy of the site, and the fee wallet
 docs/                  architecture, demo script, submission
 ```
 

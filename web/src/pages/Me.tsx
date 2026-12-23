@@ -3,10 +3,12 @@ import { useBills } from '../lib/bills.ts';
 import { faceOf, useFace } from '../lib/cache.ts';
 import { FACES } from '../gen/contract.ts';
 import { picture } from '../lib/seal.ts';
+import { isGuest, readPass } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { NETWORK } from '../lib/wallet.ts';
 import { Tick } from '../ui/Bits.tsx';
 import { Face, useTable } from '../ui/Face.tsx';
+import { Keep } from '../ui/Keep.tsx';
 import { Panel } from '../ui/Shell.tsx';
 
 /** Paints the sealed bytes, read from the chain, exactly as a stranger would find them. */
@@ -25,7 +27,7 @@ function Noise({ bytes }: { bytes: Uint8Array }) {
 export function Me() {
   const { api, run, busy, step } = useApp(), { bills } = useBills(), saved = useFace(api.account), { table, show } = useTable([]);
   const [name, setName] = useState(''), [photo, setPhoto] = useState<Uint8Array>(), [problem, setProblem] = useState(''), [noise, setNoise] = useState<Uint8Array | null>(null);
-  useEffect(() => { setName((n) => n || saved?.name || ''); }, [saved?.name]);
+  useEffect(() => { setName((n) => n || saved?.name || (isGuest(api.account) && readPass()?.name) || ''); }, [saved?.name]);
   useEffect(() => { import('../lib/faces.ts').then((f) => f.strangerSees(api.account)).then(setNoise, () => {}); }, [api.account, saved?.key]);
   const mine = (bills ?? []).filter((b) => b.status !== 'cancelled' && (b.joined || b.youOrganise)).slice(0, 10), locked = !saved && table.ready.length > 0;
 
@@ -46,15 +48,16 @@ export function Me() {
   return (
     <div className="grid12">
       <div className="c7 pile">
+        {isGuest(api.account) && <Keep />}
         <Panel title="Your photo">
-          {locked ? <><p>You already have a photo. Open it here with one signature.</p><div className="actions"><button type="button" className="pill pill-main" disabled={Boolean(busy)} onClick={() => run('faces', show)}>{busy === 'faces' ? 'Opening' : 'Open my photo'}</button></div></> : (
+          {locked ? <><p>You already have a photo. Open it here{isGuest(api.account) ? '.' : ' with one signature.'}</p><div className="actions"><button type="button" className="pill pill-main" disabled={Boolean(busy)} onClick={() => run('faces', show)}>{busy === 'faces' ? 'Opening' : 'Open my photo'}</button></div></> : (
             <form className="send" onSubmit={submit} noValidate>
               <div className="portrait">{photo ? <img className="ava" src={picture(photo)} width={112} height={112} alt="Your new photo" /> : <Face address={api.account} you size={112} />}
                 <div><label className="pill">{photo || saved?.photo ? 'Change photo' : 'Choose photo'}<input type="file" accept="image/*" className="sr" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} /></label><small>Shrunk and sealed on this device</small></div></div>
               <div className="field"><label htmlFor="my-name">Name</label><input id="my-name" value={name} maxLength={24} onChange={(e) => { setName(e.target.value); setProblem(''); }} placeholder="What friends call you" autoComplete="nickname" /></div>
               {problem && <small className="problem" role="alert">{problem}</small>}
               <button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'face'}>{busy === 'face' ? step || 'Saving' : saved ? 'Save changes' : 'Save my photo'}</button>
-              {busy === 'face' && <small role="status">This can take a minute. Keep this page open and watch for your wallet.</small>}
+              {busy === 'face' && <small role="status">This can take a minute. Keep this page open{isGuest(api.account) ? '.' : ' and watch for your wallet.'}</small>}
             </form>)}
         </Panel>
         {saved && <Panel title="Take it down"><p>Removes your photo from now on. Anyone who already opened it may have kept a copy.</p><button type="button" className="pill" disabled={Boolean(busy)} onClick={() => { if (confirm('Take your photo down?')) void run('unface', async () => (await import('../lib/faces.ts')).remove(api.kit)); }}>{busy === 'unface' ? 'Removing' : 'Remove'}</button></Panel>}

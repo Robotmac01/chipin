@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Address } from 'viem';
 import { nameOf, shorten } from '../lib/book.ts';
-import { useFace } from '../lib/cache.ts';
+import { tones, useFace } from '../lib/cache.ts';
 import type { Table } from '../lib/faces.ts';
 import { useApp } from '../lib/store.tsx';
 import './face.css';
 
-const TONES = [['#8c1f40', '#f0b8c4'], ['#24594b', '#a9d9c4'], ['#8a5312', '#f3cf94'], ['#3b4a86', '#bcc7f2'], ['#6b3a75', '#e2bdea'], ['#2c6272', '#a8dbe6']];
 const slice = (from: number, to: number) => {
   const at = (t: number) => `${(20 + 26 * Math.cos(t)).toFixed(1)} ${(20 + 26 * Math.sin(t)).toFixed(1)}`;
   return `M20 20L${at(from)}A26 26 0 ${to - from > Math.PI ? 1 : 0} 1 ${at(to)}Z`;
@@ -15,7 +14,7 @@ const slice = (from: number, to: number) => {
 export function Face({ address, you = false, size = 40 }: { address: string; you?: boolean; size?: number }) {
   const face = useFace(address), label = you ? 'You' : nameOf(address) || shorten(address);
   if (face?.photo) return <img className="ava" src={face.photo} width={size} height={size} alt={label} title={label} />;
-  const n = Number.parseInt(address.slice(-8), 16) || 0, [deep, pale] = TONES[n % TONES.length], turn = ((n >>> 4) % 63) / 10, wide = 1.3 + ((n >>> 10) % 16) / 10;
+  const { deep, pale, turn, wide } = tones(address);
   return <svg className="ava" viewBox="0 0 40 40" width={size} height={size} role="img" aria-label={label}><title>{label}</title><rect width="40" height="40" fill={deep} /><path d={slice(turn, turn + wide)} fill={pale} /><path d={slice(turn + wide + 0.5, turn + wide + 1.6)} fill="#fff" opacity=".35" /></svg>;
 }
 export function FaceRow({ people, me, seats = 0, size = 34, max = 7 }: { people: string[]; me: string; seats?: number; size?: number; max?: number }) {

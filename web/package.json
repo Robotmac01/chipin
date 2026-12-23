@@ -7,7 +7,7 @@
     "prepare-build": "node scripts/prepare.mjs",
     "dev": "npm run prepare-build && vite",
     "build": "npm run prepare-build && tsc --noEmit && vite build && node scripts/prerender.mjs",
-    "test": "tsx --test src/lib/*.test.ts"
+    "test": "tsx --test src/lib/*.test.ts scripts/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "5.3.1",
@@ -27,6 +27,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "encrypted-types": "0.0.4",
+    "esbuild": "0.28.2",
     "sharp": "0.35.6",
     "solc": "0.8.27",
     "tsx": "^4.23.16",

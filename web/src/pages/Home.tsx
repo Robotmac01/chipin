@@ -32,7 +32,7 @@ export const FAQ: [string, string][] = [
   ['What if we fall short?', 'Nothing is paid. Anyone can add more, or leave and take everything back.'],
   ['Why at least three people?', 'With two, you could work out the other limit by subtraction.'],
   ['Can friends tell someone paid less?', 'Anyone paying more than an even share can tell that somebody paid less. They cannot tell who.'],
-  ['What do I need?', 'A wallet such as MetaMask and a little free test BNB. Chip In gives you test dollars to split.'],
+  ['What do I need?', 'Just a name. Chip In makes you a test account, covers the network fee and gives you test dollars. If you have a wallet, such as MetaMask or Rabby, you can use that instead.'],
 ];
 
 export function Questions({ items }: { items: [string, string][] }) {

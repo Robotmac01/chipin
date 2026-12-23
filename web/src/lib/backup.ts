@@ -1,4 +1,4 @@
-/** Everything this browser remembers for Chip In. No wallet key is ever stored, so none can be in here. */
+/** Everything this browser remembers for Chip In. The key of a Chip In account is left out on purpose. It has its own link. */
 const OURS = /^chipin-(names|payees|regular|funded|invites|theme|alerts-0x[0-9a-f]{40}|receipts-0x[0-9a-f]{40})$/;
 
 export function pack(store: Storage) {

@@ -40,3 +40,10 @@
 ## Addresses
 
 `web/scripts/prepare.mjs` compiles each contract with fixed settings and derives its CREATE2 address. Changing one character of a contract changes its address. The same step feeds the proof page.
+
+## Joining without a wallet
+
+1. The browser makes a key and keeps it. `pass.ts` answers the app like a wallet would, so contracts and pages are unchanged.
+2. `POST /gas` asks the fee wallet for test BNB. It is one Durable Object, so requests are handled in order and counted.
+3. The account adds its own test dollars and signs its own transactions. The fee wallet never signs for anyone.
+4. After the first limit is sealed, the typed name is saved through Faces, so only people on that bill can read it.

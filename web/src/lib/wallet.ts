@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { EIP1193Provider } from 'viem';
+import { passWallet, readPass } from './pass.ts';
 
 declare global { interface Window { ethereum?: EIP1193Provider } }
 
@@ -42,6 +43,7 @@ export function chosen(id?: string): Wallet | undefined {
   legacy();
   let last: string | null = null;
   try { last = localStorage.getItem(CHOICE); } catch { /* Storage blocked. */ }
+  if (readPass() && (id === 'pass' || (!id && (last === 'pass' || !found.length)))) return passWallet;
   return found.find((w) => w.id === id) ?? found.find((w) => w.id === last) ?? found[0];
 }
 

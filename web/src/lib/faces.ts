@@ -2,9 +2,11 @@ import { bscTestnet as fhe } from '@zama-fhe/sdk/chains';
 import { type Abi, type Address, type Hex, bytesToHex, hexToBytes, isAddressEqual, parseAbi, zeroAddress } from 'viem';
 import { FACES_DATA } from '../gen/code.ts';
 import { CHIPIN, FACES, POTS, facesAbi } from '../gen/contract.ts';
-import { faceOf, keepFace } from './cache.ts';
+import { faceOf, keepFace, tones } from './cache.ts';
 import { reader } from './live.ts';
 import { cleanName, newKey, picture, seal, unseal } from './seal.ts';
+import { shrink } from './photo.ts';
+import { readPass } from './pass.ts';
 import type { Kit } from './types.ts';
 
 const acl = parseAbi(['function isAllowed(bytes32 handle, address account) view returns (bool)']);
@@ -67,6 +69,17 @@ export async function save(kit: Kit, name: string, photo: Uint8Array, bills: num
   await kit.tx(FACES, facesAbi as unknown as Abi, 'save', [bytesToHex(sealed), encryptedValues[0], inputProof, bills.slice(0, 10).map(BigInt)]);
   const [{ key }] = await reader.readContract({ ...live, functionName: 'getFaces', args: [[kit.me]] });
   keepFace(kit.me, { key, name: cleanName(name), photo: picture(photo) });
+}
+/** Lets the people on a bill see who a guest is: the name they typed, sealed with the pattern drawn from their account. */
+export async function sayWho(kit: Kit, bill: number, onStep: (text: string) => void) {
+  const pass = readPass();
+  if (!pass?.name) return;
+  if (faceOf(kit.me)) return introduce(kit, bill, onStep);
+  const { deep, pale, turn, wide } = tones(kit.me), canvas = document.createElement('canvas'), size = canvas.width = canvas.height = 96, c = canvas.getContext('2d')!;
+  c.fillStyle = deep; c.fillRect(0, 0, size, size);
+  for (const [from, to, color] of [[turn, turn + wide, pale], [turn + wide + 0.5, turn + wide + 1.6, 'rgb(255 255 255 / .35)']] as const) { c.fillStyle = color; c.beginPath(); c.moveTo(size / 2, size / 2); c.arc(size / 2, size / 2, size, from, to); c.fill(); }
+  const blob = await new Promise<Blob | null>((done) => { canvas.toBlob(done); });
+  if (blob) await save(kit, pass.name, await shrink(blob), [bill], onStep);
 }
 export async function introduce(kit: Kit, bill: number, onStep: (text: string) => void) {
   onStep('Confirm in your wallet');
