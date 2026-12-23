@@ -1,5 +1,5 @@
 /* Solid once it leaves the photo, so nothing shows through. */
 .bar:not(.is-over) { background: #fff; }
-.toast { flex-wrap: wrap; } .toast span { flex: 1 1 200px; } .toast > div { display: flex; margin-left: auto; } .trouble .copy-report { display: block; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--wine); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.toast:has(.copy-report) { flex-wrap: wrap; padding-block: 10px 8px; } .toast:has(.copy-report) span { flex: 1 1 100%; padding-right: 10px; } .toast > div { display: flex; margin-left: auto; } .trouble .copy-report { display: block; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--wine); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .is-over .account summary { color: var(--ink); }
 .sign-in { display: flex; align-items: center; min-height: 44px; padding-inline: 14px; font-weight: 600; text-decoration: none; } .sign-in:hover { text-decoration: underline; text-underline-offset: 5px; } @media (max-width: 820px) { .sign-in { display: none; } }
