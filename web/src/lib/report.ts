@@ -8,3 +8,7 @@ export function details(error: unknown): string {
   return parts.join('\n');
 }
 export const about = () => `${navigator.userAgent}\n${new Date().toISOString()}`;
+
+/** The last problem on this tab, so it can be read on the check page. */
+export const keepProblem = (text: string) => { try { sessionStorage.setItem('chipin-problem', text); } catch { /* Storage is off. */ } };
+export const lastProblem = () => { try { return sessionStorage.getItem('chipin-problem') ?? ''; } catch { return ''; } };

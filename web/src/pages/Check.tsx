@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { about, details } from '../lib/report.ts';
+import { about, details, lastProblem } from '../lib/report.ts';
 import { Button, Tick } from '../ui/Bits.tsx';
 import './check.css';
 
@@ -8,6 +8,7 @@ interface Row { name: string; state: 'wait' | 'now' | 'ok' | 'bad'; seconds?: nu
 export function Check() {
   const [rows, setRows] = useState<Row[]>([]);
   const [report, setReport] = useState('');
+  const [before] = useState(lastProblem);
   const [turn, setTurn] = useState(0);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -39,6 +40,7 @@ export function Check() {
       <ul>{rows.map((r) => <li key={r.name} className={`is-${r.state}`}><span>{r.name}</span>{r.state === 'ok' ? <em>{r.seconds!.toFixed(1)}s<Tick /></em> : r.state === 'bad' ? <em>Failed</em> : r.state === 'now' ? <em>Checking<i /></em> : <em>Waiting</em>}</li>)}</ul>
       {(done || report) && <div className="actions"><Button onClick={() => setTurn(turn + 1)}>Check again</Button>{report && <Button kind="quiet" onClick={async () => { try { await navigator.clipboard.writeText(report); setCopied(true); } catch { prompt('Copy this', report); } }}>{copied ? 'Copied' : 'Copy report'}</Button>}</div>}
       {report && <details className="extra"><summary>What went wrong</summary><p className="report">{report}</p></details>}
+      {before && <details className="extra"><summary>Last problem you had</summary><p className="report">{before}</p></details>}
     </div>
   );
 }
