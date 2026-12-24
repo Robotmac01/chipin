@@ -10,6 +10,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
 | Three minute video | https://www.youtube.com/watch?v=-f0_KkhyvJQ, 2:17, words in `docs/DEMO-SCRIPT.md` |
+| Pitch video | https://www.youtube.com/watch?v=PAMrKk9hc9Q, 1:20 |
 | X post or article | https://x.com/metaversemavin/status/2136104778509775289 |
 
 | Judged on | Our answer |

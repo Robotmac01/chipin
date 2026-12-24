@@ -3,7 +3,8 @@
 Split the bill by what each person can afford. Everyone sets a secret limit, the bill gets paid, and nobody finds out who paid less.
 
 **Live:** https://chipin.mobin-api.workers.dev  
-**Video:** https://www.youtube.com/watch?v=-f0_KkhyvJQ (2:17)  
+**Demo:** https://www.youtube.com/watch?v=-f0_KkhyvJQ (2:17)  
+**Pitch:** https://www.youtube.com/watch?v=PAMrKk9hc9Q (1:20)  
 **Track:** BNB Privacy Hackathon, Zama track (Confidential Onchain Finance), BNB Smart Chain testnet
 
 ## Check it yourself first
@@ -124,6 +125,6 @@ docs/                  architecture, demo script, submission
 
 ## Credits
 
-Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Photos from Unsplash, credited on the Terms page. Demo video photos: [1](https://unsplash.com/photos/qLBhBwQ6r_Q), [2](https://unsplash.com/photos/CAhjZmVk5H4), [3](https://unsplash.com/photos/jlXtAvGx_hg), [4](https://unsplash.com/photos/kge446ogE6U). Its voice is Kokoro, an open AI voice model.
+Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Photos from Unsplash, credited on the Terms page. Video photos: [1](https://unsplash.com/photos/qLBhBwQ6r_Q), [2](https://unsplash.com/photos/CAhjZmVk5H4), [3](https://unsplash.com/photos/jlXtAvGx_hg), [4](https://unsplash.com/photos/kge446ogE6U). Its voice is Kokoro, an open AI voice model.
 
 MIT License.
