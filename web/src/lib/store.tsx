@@ -61,7 +61,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const clearError = useCallback(() => setError(''), []);
   const connect = useCallback(async (id?: string, quiet = false) => {
     const live = await run('connect', async (onStep) => (await import('./live.ts')).connect(onStep, id));
-    if (live) { setApi(live); note(null); if (!quiet) noteSignIn(live.account, `${chosen()?.name ?? 'Wallet'}, ${shorten(live.account)}`); }
+    // Someone just signed in, so the contract is there even if a slower network computer has not seen it yet.
+    if (live) { setSite('on'); setApi(live); note(null); if (!quiet) noteSignIn(live.account, `${chosen()?.name ?? 'Wallet'}, ${shorten(live.account)}`); }
   }, [run]);
 
   /** For someone without a wallet. Makes an account here, covers its first fee and gives it test dollars. */
@@ -79,7 +80,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try { await live.addTestMoney(); markFunded(live.account); } catch { /* Shown on Overview. */ }
       return live;
     });
-    if (live) { setApi(live); note(null); noteSignIn(live.account, `Your account, ${shorten(live.account)}`); }
+    if (live) { setSite('on'); setApi(live); note(null); noteSignIn(live.account, `Your account, ${shorten(live.account)}`); }
   }, [run]);
   useEffect(() => { void check(); }, [check]);
   // Come straight back in if this wallet already trusts the site. Never open a wallet prompt nobody asked for.
