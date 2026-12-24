@@ -1,3 +1,4 @@
+import { soon } from '../lib/soon.ts';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { ago, load, say } from '../lib/alerts.ts';
 import { deadlineLink, nameOf, regulars, reminderLink, saveRegular, setDraft, setName, shorten } from '../lib/book.ts';
@@ -104,7 +105,7 @@ export function BillPage({ id }: { id: number }) {
     const cents = parse(amount);
     if (!cents) return setProblem('Enter an amount, like 80 or 45.50.');
     setProblem('');
-    const first = !bill?.joined, ok = await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); setOpen(true); setMine(await api.mine(id)); return true; });
+    const first = !bill?.joined, ok = await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); const seen = await soon(api.mine(id)); if (seen) { setMine(seen); setOpen(true); } return true; });
     // Someone who typed a name wants friends to see it. If this fails they are still on the bill, and can do it from their page.
     if (ok && first && isGuest(api.account)) await run('name', async (onStep) => { try { onStep('Showing your name to the table'); await (await import('../lib/faces.ts')).sayWho(api.kit, id, () => {}); } catch { /* Optional. */ } });
   }

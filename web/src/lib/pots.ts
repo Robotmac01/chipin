@@ -1,3 +1,4 @@
+import { soon } from './soon.ts';
 import { type Abi, type Address, type Hex, decodeEventLog, isAddress, isAddressEqual } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { POTS_DATA } from '../gen/code.ts';
@@ -45,7 +46,8 @@ export async function createPot(kit: Kit, pot: { title: string; payee: string; w
 export async function give(kit: Kit, id: number, cents: number, onStep: (text: string) => void) {
   if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
   await kit.ready();
-  if ((await kit.balance()) < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
+  const funds = await soon(kit.balance());
+  if (funds !== undefined && funds < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
   const p = await getPot(kit.me, id);
   let invite: Hex = '0x';
   if (!p.joined) {

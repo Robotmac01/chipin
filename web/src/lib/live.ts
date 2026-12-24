@@ -7,6 +7,7 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
 import { CHIPIN as chip, CREATOR, chipInAbi } from '../gen/contract.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
+import { soon } from './soon.ts';
 import { MAX_TOTAL } from './money.ts';
 import { keepReceipt } from './receipts.ts';
 import type { Api, Bill, Kit, Status } from './types.ts';
@@ -144,7 +145,8 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
       await toNetwork(provider);
       await prepare();
-      if (toCents(await token.balanceOf(me)) < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
+      const funds = await soon(token.balanceOf(me));
+      if (funds !== undefined && toCents(funds) < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
       const { txHash } = await token.confidentialTransfer(to, BigInt(cents) * 10_000n);
       keepReceipt(me, txHash, 'send');
       changed();
@@ -183,15 +185,17 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
           primaryType: 'Invite', message: { billId: BigInt(id), guest: me },
         });
       }
-      const before = p.joined ? Number((await sdk.decryption.decryptValues([{ encryptedValue: p.limit, contractAddress: chip }]))[p.limit] ?? 0) : 0;
-      if (toCents(await token.balanceOf(me)) < cents) throw new Error('Your balance is too low for that limit. Add test money or enter less.');
+      // The contract takes nothing you do not have. These checks only explain why, so a slow answer never blocks anyone.
+      const limit = async (h: Hex) => Number((await sdk.decryption.decryptValues([{ encryptedValue: h, contractAddress: chip }]))[h] ?? 0);
+      const before = p.joined ? await soon(limit(p.limit)) : 0, funds = await soon(token.balanceOf(me));
+      if (funds !== undefined && toCents(funds) < cents) throw new Error('Your balance is too low for that limit. Add test money or enter less.');
       // Permission ends one hour after the deadline, and the contract only collects when you chip in.
       if (!(await token.isOperator(me, chip))) await token.setOperator(chip, Number(b.deadline) + 3600);
       const [handle, proof] = await encrypt(cents);
       await send('chipIn', [BigInt(id), handle, proof, invite]);
       const after = await readPerson(id);
-      const held = Number((await sdk.decryption.decryptValues([{ encryptedValue: after.limit, contractAddress: chip }]))[after.limit] ?? 0);
-      if (held <= before) throw new Error('No money arrived, so your limit did not change. Check your balance and try again.');
+      const held = await soon(limit(after.limit));
+      if (held !== undefined && before !== undefined && held <= before) throw new Error('No money arrived, so your limit did not change. Check your balance and try again.');
     },
     async leave(id) { await send('leave', [BigInt(id)]); },
     async cancel(id) { await send('cancel', [BigInt(id)]); },
