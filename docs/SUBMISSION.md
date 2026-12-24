@@ -10,7 +10,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
 | Three minute video | https://www.youtube.com/watch?v=-f0_KkhyvJQ, 2:17, words in `docs/DEMO-SCRIPT.md` |
-| X post or article | To publish |
+| X post or article | https://x.com/metaversemavin/status/2136104778509775289 |
 
 | Judged on | Our answer |
 | --- | --- |
@@ -26,5 +26,5 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 - [ ] Finish that bill's payout and add its link here
 - [x] Create a plan, save a face and start a pot, so all contracts are live
 - [x] Upload the video and add the link to the README
-- [ ] Publish the X post
+- [x] Publish the X post
 - [ ] Make this repository public
