@@ -2,7 +2,8 @@
 
 Split the bill by what each person can afford. Everyone sets a secret limit, the bill gets paid, and nobody finds out who paid less.
 
-**Live:** https://chipin.mobin-api.workers.dev
+**Live:** https://chipin.mobin-api.workers.dev  
+**Video:** https://www.youtube.com/watch?v=-f0_KkhyvJQ (2:17)  
 **Track:** BNB Privacy Hackathon, Zama track (Confidential Onchain Finance), BNB Smart Chain testnet
 
 ## Check it yourself first
