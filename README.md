@@ -107,7 +107,7 @@ cd ../web && npm ci && npm test && npm run dev
 
 ## Tests
 
-32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 46 site tests cover the split rule, records, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
+32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 50 site tests cover the split rule, records, balances known without Zama, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
 
 ## Layout
 

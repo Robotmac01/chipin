@@ -55,8 +55,8 @@ export function Overview() {
   const { api, run, busy, step } = useApp(), { bills, failed } = useBills(), now = useNow(), vault = useVault(api.account);
   const [at, setAt] = useState(5), { pots } = usePots(), pals = useMemo(() => friends(bills ?? []), [bills]);
   useTable(pals.map((f) => f.address).slice(0, 60));
-  const waiting = useWaiting('vault') && !vault;
-  const flow = useMemo(() => (vault ? months(vault.rows) : []), [vault]), types = useMemo(() => (vault ? kinds(vault.rows) : []), [vault]);
+  const waiting = useWaiting('vault'), whole = vault && !vault.part ? vault : null;
+  const flow = useMemo(() => (whole ? months(whole.rows) : []), [whole]), types = useMemo(() => (whole ? kinds(whole.rows) : []), [whole]);
   if (!bills) return failed ? <p role="alert" className="app-note"><b>Could not load your bills.</b> Check your connection and reload.</p> : <div className="grid12"><div className="ghost c8" /><div className="ghost c4" /><div className="ghost c7" /><div className="ghost c5" /></div>;
   const settled = bills.some((b) => b.status === 'paid' && b.joined), news = load(api.account).items.slice(0, 5), days = week(bills, new Date(now * 1000)), saved = regulars();
   const show = () => run('vault', () => openVault(api, bills));
@@ -69,20 +69,21 @@ export function Overview() {
       <section className="plate c8" aria-label="Your money">
         <div className="plate-top"><h2>Available to spend</h2><div>
           <a className="pill on-plate solid" href="#new"><Icon d={PLUS} size={16} />Start a bill</a><a className="pill on-plate" href="#send">Send</a><button type="button" className="pill on-plate" onClick={fund} disabled={Boolean(busy)}>{busy === 'money' ? 'Adding' : 'Add $500'}</button></div></div>
-        <p className="figure">{vault ? <><sup>$</sup>{format(vault.balance).slice(1)}</> : <span aria-label="Hidden">••••••</span>}</p>
-        <dl><div><dt>Held in open bills</dt><dd>{vault ? format(locked(vault.rows)) : '••••'}</dd></div><div><dt>Paid so far</dt><dd>{vault ? format(paid) : '••••'}</dd></div><div><dt>Bills settled</dt><dd>{bills.filter((b) => b.status === 'paid' && b.joined).length}</dd></div></dl>
-        {waiting ? <p className="eye-note" role="status">Zama is catching up. Your balance opens here by itself.</p> : <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? isGuest() ? 'Opening' : 'Sign once in your wallet' : busy === 'money' ? step || 'Adding test dollars' : vault ? 'Hide balance' : 'Show balance'}</button>}
+        <p className="figure">{vault ? <>{vault.least && <small>At least</small>}<sup>$</sup>{format(vault.balance).slice(1)}</> : <span aria-label="Hidden">••••••</span>}</p>
+        <dl><div><dt>Held in open bills</dt><dd>{whole ? format(locked(whole.rows)) : '••••'}</dd></div><div><dt>Paid so far</dt><dd>{whole ? format(paid) : '••••'}</dd></div><div><dt>Bills settled</dt><dd>{bills.filter((b) => b.status === 'paid' && b.joined).length}</dd></div></dl>
+        {waiting ? <p className="eye-note" role="status">{vault ? 'Zama is catching up. The rest opens here by itself.' : 'Zama is catching up. Your balance opens here by itself.'}</p> : null}
+        {(!waiting || vault) && <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? isGuest() ? 'Opening' : 'Sign once in your wallet' : busy === 'money' ? step || 'Adding test dollars' : vault ? 'Hide balance' : 'Show balance'}</button>}
       </section>
       <div className="c4"><Stack bills={needsYou(bills)} now={now} /></div>
 
-      <div className="c7">{settled ? <Panel title="What you paid" end={vault && <span className="key"><i style={{ background: 'var(--c1)' }} />Your share<i style={{ background: 'var(--c4)' }} />Even split</span>}>
-        {vault ? <>
+      <div className="c7">{settled ? <Panel title="What you paid" end={whole && <span className="key"><i style={{ background: 'var(--c1)' }} />Your share<i style={{ background: 'var(--c4)' }} />Even split</span>}>
+        {whole ? <>
           <p className="read"><b>{format(month.paid)}</b> in {month.name}. {month.even ? month.paid < month.even ? `Friends covered ${format(month.even - month.paid)} for you.` : month.paid > month.even ? `You covered ${format(month.paid - month.even)} for friends.` : 'The same as an even split.' : 'No bills closed.'}</p>
           <div className="bars" role="group" aria-label="Months">{flow.map((m, i) => <button key={m.key} type="button" aria-pressed={i === at} onClick={() => setAt(i)} aria-label={`${m.name}, you paid ${format(m.paid)}, even split ${format(m.even)}`}><span><i style={{ height: `${(m.paid / top) * 100}%` }} /><i style={{ height: `${(m.even / top) * 100}%` }} /></span>{m.name}</button>)}</div></>
           : cover('Your payments are encrypted on BNB Chain. Open them here with one signature.')}
       </Panel> : <FirstSteps bills={bills} hasMoney={funded(api.account) || Boolean(vault?.balance)} onFund={fund} busy={busy === 'money'} />}</div>
-      <div className="c5">{settled ? <Panel title="Where it went" end={vault && <b>{format(paid)}</b>}>
-        {vault ? <><div className="split-bar" aria-hidden="true">{types.map((t, i) => t.paid > 0 && <i key={t.id} style={{ flexGrow: t.paid, background: TONES[i] }} />)}</div>
+      <div className="c5">{settled ? <Panel title="Where it went" end={whole && <b>{format(paid)}</b>}>
+        {whole ? <><div className="split-bar" aria-hidden="true">{types.map((t, i) => t.paid > 0 && <i key={t.id} style={{ flexGrow: t.paid, background: TONES[i] }} />)}</div>
           <ul className="kinds">{types.map((t, i) => <li key={t.id}><i style={{ background: TONES[i] }} />{t.name}<b>{format(t.paid)}</b></li>)}</ul></> : cover('Grouped by the name of each bill, on this device.')}
       </Panel> : <Panel title="How it stays private" end={<a href="#proof">See proof</a>}><ul className="kinds">{['Your limit is encrypted on this device', 'The split is worked out while encrypted', 'Only you can open your share'].map((t, i) => <li key={t}><i style={{ background: TONES[i] }} />{t}</li>)}</ul></Panel>}</div>
 

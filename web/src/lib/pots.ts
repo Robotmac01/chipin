@@ -1,4 +1,5 @@
-import { needed, soon } from './soon.ts';
+import { type Known, know, recall } from './known.ts';
+import { needed } from './soon.ts';
 import { type Abi, type Address, type Hex, decodeEventLog, isAddress, isAddressEqual } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { POTS_DATA } from '../gen/code.ts';
@@ -47,8 +48,7 @@ export async function give(kit: Kit, id: number, cents: number, onStep: (text: s
   if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
   const sealed = kit.seal(POTS, cents);
   sealed.catch(() => {});
-  const funds = await soon(kit.balance());
-  if (funds !== undefined && funds < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
+  if ((await kit.enough(cents)) === false) throw new Error('Your balance is too low. Add test dollars or enter less.');
   const p = await getPot(kit.me, id);
   let invite: Hex = '0x';
   if (!p.joined) {
@@ -65,14 +65,19 @@ export async function give(kit: Kit, id: number, cents: number, onStep: (text: s
   onStep('Sealing your gift');
   const [handle, proof] = await sealed;
   onStep('Confirm in your wallet');
-  await kit.tx(POTS, abi, 'give', [BigInt(id), handle, proof, invite]);
+  const gift = () => reader.readContract({ ...live, functionName: 'giftOf', args: [BigInt(id), kit.me] });
+  const [before, was] = await Promise.all([kit.held(), p.joined ? gift().then((h) => recall(h)) : ({ cents: 0 } as Known)]);
+  const { blockNumber } = await kit.tx(POTS, abi, 'give', [BigInt(id), handle, proof, invite]);
+  // A pot takes up to its cap from one person. Past that, the exact figure comes from Zama.
+  const sure = was && !was.least && was.cents + cents <= MAX_TOTAL, had = recall(before);
+  await kit.moved(before, -cents, blockNumber, !sure);
+  if (sure && had && had.cents >= cents) await gift().then((h) => know(h, { cents: was.cents + cents }), () => {});
 }
 /** Your own gift, and the sum if the pot was for you and has been paid. */
 export async function openPot(kit: Kit, p: Pot): Promise<{ gift: number | null; sum: number | null }> {
   const [gift, { sum }] = await Promise.all([reader.readContract({ ...live, functionName: 'giftOf', args: [BigInt(p.id), kit.me] }), raw(p.id)]);
   const wanted = [p.joined && gift, p.youGetIt && p.status === 'paid' && sum].filter((h): h is Hex => Boolean(h) && h !== NONE);
-  const values = wanted.length ? ((await kit.sdk.decryption.decryptValues(wanted.map((encryptedValue) => ({ encryptedValue, contractAddress: POTS })))) as Record<Hex, unknown>) : {};
-  const read = (h: Hex) => (h in values ? Number(values[h]) : null);
+  const values = await kit.open(wanted, POTS), read = (h: Hex) => values[h] ?? null;
   return { gift: read(gift), sum: read(sum) };
 }
 /** Does whatever is left: asks if the goal is reached, proves the answer, then pays. Returns false when it is not. */

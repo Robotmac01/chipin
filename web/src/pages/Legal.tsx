@@ -100,7 +100,7 @@ export function Privacy() {
   return (
     <Doc id="privacy" title="Privacy policy" lead="No accounts, no tracking, no ads. We do not ask for your name, email or phone number." dated>
       <h2>What stays on your device</h2>
-      <p>Invites, names you give friends, recent payees, regular bills, transaction links and notifications are saved in your browser. A backup you save is a plain file that holds your invite links, so keep it private. Alerts show the bill name and never an amount. We cannot see them. See the <a href="#cookies">cookie policy</a>.</p>
+      <p>Invites, names you give friends, recent payees, regular bills, transaction links and notifications are saved in your browser. Amounts you enter or open are kept too, so you do not wait for them twice. With a wallet they go when you close the tab. With a Chip In account they stay in this browser until you choose Clear. A backup you save is a plain file that holds your invite links, so keep it private. Alerts show the bill name and never an amount. We cannot see them. See the <a href="#cookies">cookie policy</a>.</p>
       <h2>What goes on the blockchain</h2>
       <p>Your wallet address, bill names, payees, plans with their places and prices, and times are public and permanent. We cannot edit or delete them, so keep private details out of names. Limits, budgets, shares, totals and private transfers are stored encrypted. A private transfer still shows both addresses. If you add a photo, it is sealed on your device before it is stored there. People on your bills can open it. Taking it down stops new people, but a sealed copy stays in the chain&rsquo;s history.</p>
       <h2>Who handles your connection</h2>

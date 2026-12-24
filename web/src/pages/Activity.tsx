@@ -16,7 +16,7 @@ const dayOf = (at: number) => { const d = new Date(at * 1000), days = Math.round
 const SHOW = [['all', 'Everything'], ['people', 'People'], ['tx', 'Transactions']] as const, EMPTY = { all: 'When a friend joins or you approve a payment, it shows here.', people: 'When a friend accepts your invite, their name shows here.', tx: 'Each payment you approve is listed here with its BscScan link.' };
 /** Who joined, what was paid and what you signed, newest first. Kept on this device. */
 export function Activity() {
-  const { api, run, busy } = useApp(), { bills } = useBills(), now = useNow(30_000), vault = useVault(api.account);
+  const { api, run, busy } = useApp(), { bills } = useBills(), now = useNow(30_000), opened = useVault(api.account), vault = opened?.part ? null : opened;
   const [tab, setTab] = useState<(typeof SHOW)[number][0]>('all'), [unread] = useState(() => new Set(load(api.account).items.filter((a) => !a.read).map((a) => a.key)));
   useEffect(() => markRead(api.account), [api]);
   const signed = receipts(api.account).map((r): Alert => ({ key: r.hash, bill: r.bill, title: r.what, text: `${r.hash.slice(0, 10)}...${r.hash.slice(-6)}`, at: r.at, read: true, to: `${NETWORK.explorer}/tx/${r.hash}`, kind: 'tx' }));

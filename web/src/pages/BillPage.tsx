@@ -93,6 +93,22 @@ export function BillPage({ id }: { id: number }) {
     openSoon(`bill-${id}`, () => api.mine(id), (m) => { if (n === ask.current) setMine(m); }).catch(() => {});
   }, [api, id, open, stamp]);
 
+  // Zama can take a while to answer. Keep asking, then finish by itself, or offer the button when a wallet has to confirm.
+  const [answered, setAnswered] = useState(false), stuck = bill?.status === 'checking' && !step && busy !== 'split';
+  useEffect(() => {
+    if (!stuck || answered) return;
+    let on = true;
+    openSoon(`answer-${id}`, () => api.answered(id), () => { if (on) setAnswered(true); }).catch(() => {});
+    return () => { on = false; };
+  }, [api, id, stuck, answered]);
+  const finish = useRef(() => {});
+  useEffect(() => {
+    if (!answered || !stuck || !bill?.joined || !isGuest(api.account)) return;
+    // Several people may have this page open, so do not all press at once.
+    const t = setTimeout(() => { void api.get(id).then((b) => (b.status === 'checking' ? finish.current() : setBill(b)), () => {}); }, Math.random() * 6000);
+    return () => clearTimeout(t);
+  }, [api, id, answered, stuck, bill?.joined]);
+
   if (missing) return <div className="empty"><h1>Could not open this bill</h1><p>Check the link and your connection, then try again.</p><a className="btn btn-main" href="#bills">See your bills</a></div>;
   if (!bill) return <p className="loading" role="status">Loading</p>;
   const b = bill;
@@ -117,6 +133,7 @@ export function BillPage({ id }: { id: number }) {
     setStep(undefined);
     if (covered === false) setShort(true);
   }
+  finish.current = () => { setAnswered(false); void split(); };
   const reveal = waiting ? <small role="status">Zama is catching up. Your numbers open here by themselves.</small> : !open && <Button kind="quiet" busy={busy === 'mine'} onClick={() => run('mine', () => openSoon(`bill-${id}`, () => api.mine(id), (m) => { setMine(m); setOpen(true); }))}>{busy === 'mine' ? 'Opening' : 'Show my numbers'}</Button>;
 
   const form = (label: string, action: string) => (
@@ -155,7 +172,7 @@ export function BillPage({ id }: { id: number }) {
         ? <><p>Nothing was paid. Your full limit is ready to take back.</p><Button busy={busy === 'leave'} onClick={() => run('leave', () => api.leave(id))}>Take my money back</Button></>
         : <p>Nothing was paid and none of your money is here.</p>}</>
     );
-    if (b.status !== 'open') return <><h2>Almost done</h2><p>The split started but did not finish. Anyone on the bill can continue it.</p><Button busy={busy === 'split'} onClick={split}>Continue</Button></>;
+    if (b.status !== 'open') return <><h2>Almost done</h2><p>{b.status !== 'checking' || answered ? 'The answer is in. One more step pays the bill.' : `The split is saved. Zama is checking the answer. ${isGuest(api.account) ? 'This page finishes it by itself.' : 'You can finish it here when it is ready.'}`}</p><Button busy={busy === 'split'} onClick={split}>Continue</Button></>;
 
     if (!b.joined) {
       if (!b.invited) return <><h2>You need an invite</h2><p>Ask the organiser for the link to this bill.</p></>;

@@ -6,6 +6,7 @@ import { ensure } from './faces.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
 import { reader } from './live.ts';
 import { MAX_TOTAL } from './money.ts';
+import { know } from './known.ts';
 import { needed } from './soon.ts';
 import type { Kit } from './types.ts';
 
@@ -63,12 +64,12 @@ export async function answer(kit: Kit, id: number, cents: number, onStep: (text:
   const [handle, proof] = await sealed;
   onStep('Confirm in your wallet');
   await kit.tx(PLANS, abi, 'answer', [BigInt(id), handle, proof, invite]);
+  await reader.readContract({ ...live, functionName: 'budgetOf', args: [BigInt(id), kit.me] }).then((h) => know(h, { cents }), () => {});
 }
 export async function myBudget(kit: Kit, id: number): Promise<number | null> {
   const sealed = await reader.readContract({ ...live, functionName: 'budgetOf', args: [BigInt(id), kit.me] });
   if (sealed === NONE) return null;
-  const values = (await kit.sdk.decryption.decryptValues([{ encryptedValue: sealed, contractAddress: PLANS }])) as Record<Hex, unknown>;
-  return sealed in values ? Number(values[sealed]) : null;
+  return (await kit.open([sealed], PLANS))[sealed] ?? null;
 }
 /** Compares the sealed budgets, then records the one answer with its proof. */
 export async function decide(kit: Kit, id: number, onStep: (text: string) => void) {

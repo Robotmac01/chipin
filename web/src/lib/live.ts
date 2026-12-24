@@ -8,6 +8,7 @@ import { bscTestnet } from 'viem/chains';
 import { CHIPIN as chip, CREATOR, chipInAbi } from '../gen/contract.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
 import { sealer } from './ahead.ts';
+import { type Known, ZERO, after, covers, know, recall } from './known.ts';
 import { needed, soon } from './soon.ts';
 import { MAX_TOTAL } from './money.ts';
 import { keepReceipt } from './receipts.ts';
@@ -20,9 +21,9 @@ export const network = { ...bscTestnet, rpcUrls: { default: { http: [RPC] } } };
 export const reader = createPublicClient({ chain: network, transport: http(RPC) });
 
 const STATUS: Status[] = ['open', 'checking', 'paying', 'paid', 'cancelled'];
-const ZERO = `0x${'0'.repeat(64)}`;
 const TEST_AMOUNT = 500_000_000n;
 const mockAbi = parseAbi(['function mint(address to, uint256 amount)']);
+const heldAbi = parseAbi(['function confidentialBalanceOf(address account) view returns (bytes32)']);
 const toCents = (units: bigint) => Number(units / 10_000n);
 
 export async function openWallet(onStep?: (text: string) => void, id?: string) {
@@ -84,14 +85,46 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
     const { encryptedValues, inputProof } = await sdk.encrypt({ values: [{ value: BigInt(value), type: 'euint32' }], contractAddress: contract as Address, userAddress: me });
     return [encryptedValues[0], inputProof] as const;
   });
+  const held = (blockNumber?: bigint) => publicClient.readContract({ address: CUSDC, abi: heldAbi, functionName: 'confidentialBalanceOf', args: [me], ...(blockNumber ? { blockNumber } : {}) });
+  /** Opens your balance, or answers at once when this device already knows it. */
+  async function balance(): Promise<number> {
+    const sealed = await held(), known = recall(sealed);
+    if (known && !known.least) return known.cents;
+    const cents = toCents(await token.balanceOf(me));
+    if ((await held()) === sealed) know(sealed, { cents });
+    return cents;
+  }
+  async function enough(cents: number) {
+    const quick = covers(recall(await held()), cents);
+    if (quick !== undefined) return quick;
+    const funds = await soon(balance());
+    return funds === undefined ? undefined : funds >= cents;
+  }
+  /** Files the new balance after your own payment. Only when nothing else touched it in between. */
+  async function moved(before: Hex, change: number, blockNumber: bigint, loose = false) {
+    try {
+      const [prior, now] = await Promise.all([held(blockNumber - 1n), held(blockNumber)]);
+      const next = now !== prior && after(prior === before ? recall(before) : undefined, change, loose);
+      if (next) know(now, next);
+    } catch { /* It opens through Zama instead. */ }
+  }
+  async function open(sealed: readonly Hex[], contract: Address) {
+    const out: Record<Hex, number> = {}, left: Hex[] = [];
+    for (const h of sealed) { const k = recall(h); if (k && !k.least) out[h] = k.cents; else left.push(h); }
+    if (left.length) {
+      const values = (await sdk.decryption.decryptValues(left.map((encryptedValue) => ({ encryptedValue, contractAddress: contract })))) as Record<Hex, unknown>;
+      for (const h of left) if (h in values) { out[h] = Number(values[h]); know(h, { cents: out[h] }); }
+    }
+    return out;
+  }
   const kit: Kit = {
+    held, enough, moved, open,
     me, sdk, tx, changed, ready: prepare,
     ahead(contract, value) { if (okay(value)) seals.ahead(contract, value); },
     async seal(contract, value) {
       if (!okay(value)) throw new Error('That amount is not valid.');
       return seals.take(contract, value);
     },
-    balance: async () => toCents(await token.balanceOf(me)),
     async allow(spender, until) { if (!(await token.isOperator(me, spender))) await token.setOperator(spender, until); },
     async deploy(data) {
       await toNetwork(provider);
@@ -133,16 +166,18 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       const canSeeTotal = p.joined || isAddressEqual(b.organiser, me);
       const canSeeShare = p.joined && (STATUS[b.status] === 'paying' || STATUS[b.status] === 'paid');
       const wanted = [canSeeTotal && b.total, p.joined && p.limit, canSeeShare && p.share].filter((h): h is Hex => Boolean(h) && h !== ZERO);
-      const values = wanted.length ? await sdk.decryption.decryptValues(wanted.map((encryptedValue) => ({ encryptedValue, contractAddress: chip }))) : {};
-      const read = (h: Hex) => Number((values as Record<Hex, unknown>)[h] ?? 0);
+      const values = await open(wanted, chip), read = (h: Hex) => values[h] ?? 0;
       return { total: canSeeTotal ? read(b.total) : null, limit: p.joined ? read(p.limit) : 0, share: canSeeShare ? read(p.share) : null };
     },
-    balance: async () => toCents(await token.balanceOf(me)),
+    balance,
+    known: async (): Promise<Known | undefined> => recall(await held()),
     async addTestMoney() {
       await toNetwork(provider);
+      const before = await held();
       const { request } = await publicClient.simulateContract({ address: USDC, abi: mockAbi, functionName: 'mint', args: [me, TEST_AMOUNT], account: me });
       await publicClient.waitForTransactionReceipt({ hash: await wallet.writeContract(request) });
       const { txHash } = await token.shield(TEST_AMOUNT);
+      await moved(before, toCents(TEST_AMOUNT), (await publicClient.waitForTransactionReceipt({ hash: txHash })).blockNumber);
       keepReceipt(me, txHash, 'fund');
       changed();
     },
@@ -152,9 +187,9 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
       await toNetwork(provider);
       await prepare();
-      const funds = await soon(token.balanceOf(me));
-      if (funds !== undefined && toCents(funds) < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
-      const { txHash } = await token.confidentialTransfer(to, BigInt(cents) * 10_000n);
+      if ((await kit.enough(cents)) === false) throw new Error('Your balance is too low. Add test dollars or enter less.');
+      const before = await held(), { txHash } = await token.confidentialTransfer(to, BigInt(cents) * 10_000n);
+      await moved(before, -cents, (await publicClient.waitForTransactionReceipt({ hash: txHash })).blockNumber);
       keepReceipt(me, txHash, 'send');
       changed();
       return txHash;
@@ -174,6 +209,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
         if (event.eventName === 'BillCreated') {
           const id = Number(event.args.id);
           saveInvite(scope, id, secret);
+          await readBill(id).then((b) => know(b.total, { cents: total }), () => {});
           return id;
         }
       }
@@ -195,14 +231,22 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       // Seal while the balance is checked. The contract takes nothing you do not have, so a slow answer never blocks anyone.
       const sealed = kit.seal(chip, cents);
       sealed.catch(() => {});
-      const funds = await soon(token.balanceOf(me));
-      if (funds !== undefined && toCents(funds) < cents) throw new Error('Your balance is too low for that limit. Add test money or enter less.');
+      if ((await kit.enough(cents)) === false) throw new Error('Your balance is too low for that limit. Add test money or enter less.');
       // Permission ends one hour after the deadline, and the contract only collects when you chip in.
       if (!(await token.isOperator(me, chip))) await token.setOperator(chip, Number(b.deadline) + 3600);
       const [handle, proof] = await sealed;
-      await send('chipIn', [BigInt(id), handle, proof, invite]);
+      const before = await held(), { blockNumber } = await send('chipIn', [BigInt(id), handle, proof, invite]);
+      // The contract never takes more than the bill, so the exact figure needs the total. Without it the balance is a floor.
+      const total = recall(b.total), was = p.joined ? recall(p.limit) : { cents: 0 }, sure = total && was && !total.least && !was.least;
+      const took = sure ? Math.min(cents, total.cents - was.cents) : cents, had = recall(before);
+      await moved(before, -took, blockNumber, !sure);
+      if (sure && covers(had, took)) await readPerson(id).then((q) => know(q.limit, { cents: was.cents + took }), () => {});
     },
-    async leave(id) { await send('leave', [BigInt(id)]); },
+    async leave(id) {
+      const [before, p] = await Promise.all([held(), readPerson(id)]), back = recall(p.limit), { blockNumber } = await send('leave', [BigInt(id)]);
+      if (back && !back.least) await moved(before, back.cents, blockNumber);
+    },
+    async answered(id) { const b = await readBill(id); if (STATUS[b.status] === 'checking') await sdk.decryption.decryptPublicValues([b.covered]); return true; },
     async cancel(id) { await send('cancel', [BigInt(id)]); },
     async rescue(id) { await send('rescue', [BigInt(id)]); },
     async split(id, onStep) {

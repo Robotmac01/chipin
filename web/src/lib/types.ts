@@ -1,3 +1,4 @@
+import type { Known } from './known.ts';
 import type { ZamaSDK } from '@zama-fhe/sdk';
 import type { Abi, Address, Hex, TransactionReceipt } from 'viem';
 
@@ -33,7 +34,14 @@ export interface Kit {
   sdk: ZamaSDK;
   /** Tries the call first, sends it with a tested amount of gas, and waits for the network. */
   tx(address: Address, abi: Abi, functionName: string, args: readonly unknown[], bill?: number): Promise<TransactionReceipt>;
-  balance(): Promise<number>;
+  /** Your sealed balance as it is on chain. */
+  held(blockNumber?: bigint): Promise<Hex>;
+  /** Whether you have this much. Undefined when nobody can say yet. */
+  enough(cents: number): Promise<boolean | undefined>;
+  /** Files your new balance after your own payment. */
+  moved(before: Hex, change: number, blockNumber: bigint, loose?: boolean): Promise<void>;
+  /** Opens sealed numbers, asking Zama only for the ones this device does not know. */
+  open(sealed: readonly Hex[], contract: Address): Promise<Record<Hex, number>>;
   /** Lets a contract collect only when you act, until the time given. */
   allow(spender: Address, until: number): Promise<void>;
   ready(): Promise<void>;
@@ -57,6 +65,10 @@ export interface Api {
   get(id: number): Promise<Bill>;
   mine(id: number): Promise<Mine>;
   balance(): Promise<number>;
+  /** Your balance if this device can tell without asking Zama. */
+  known(): Promise<Known | undefined>;
+  /** Waits until Zama has answered for a split. */
+  answered(id: number): Promise<boolean>;
   addTestMoney(): Promise<void>;
   /** Sends test dollars to a friend. The amount is encrypted. Returns the transaction. */
   send(to: string, cents: number): Promise<string>;

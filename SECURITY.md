@@ -52,7 +52,7 @@ Places and prices are public. Budgets stay sealed and each opens only to the per
 
 ## When Zama's test network is behind
 
-Reading a private amount needs Zama's network. On 24 December 2026 new values on BNB testnet were not ready to open for over 30 minutes, with the error `readiness_check_timed_out`. Joining, gifts and budgets do not wait for it: the contract itself takes nothing you do not have. Numbers open by themselves when they are ready. A split that is waiting for its answer stays saved on chain, and anyone on the bill can continue it. After three days everyone can take their money back.
+Reading a private amount needs Zama's network. On 24 December 2026 new values on BNB testnet were not ready to open for over 30 minutes, with the error `readiness_check_timed_out`. Joining, gifts and budgets do not wait for it: the contract itself takes nothing you do not have. Amounts this device entered or opened are remembered by their sealed value, so your own balance shows without waiting. They stay on the device: until the tab closes with a wallet, or in the browser for a Chip In account, whose key is there too. When the exact figure is not certain the page says "At least". Numbers open by themselves when they are ready. A split that is waiting for its answer stays saved on chain. An open bill page finishes it by itself for a Chip In account, and anyone on the bill can continue it. After three days everyone can take their money back.
 
 ## Website
 
