@@ -118,6 +118,6 @@ docs/                  architecture, demo script, submission
 
 ## Credits
 
-Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Photos from Unsplash, credited on the Terms page.
+Built by INDUSTRIALIST with AI coding tools. The dashboard layout follows the Sixpence template from [21st.dev](https://21st.dev/@renderloop/components/sixpence-dashboard). Photos from Unsplash, credited on the Terms page. Demo video photos: [1](https://unsplash.com/photos/qLBhBwQ6r_Q), [2](https://unsplash.com/photos/CAhjZmVk5H4), [3](https://unsplash.com/photos/jlXtAvGx_hg), [4](https://unsplash.com/photos/kge446ogE6U). Its voice is Kokoro, an open AI voice model.
 
 MIT License.

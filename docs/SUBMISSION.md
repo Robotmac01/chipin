@@ -9,7 +9,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Live web app | https://chipin.mobin-api.workers.dev |
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
-| Three minute video | To record, script in `docs/DEMO-SCRIPT.md` |
+| Three minute video | Made, 2:17, words in `docs/DEMO-SCRIPT.md`. Link to add |
 | X post or article | To publish |
 
 | Judged on | Our answer |
@@ -24,6 +24,6 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 
 - [ ] Run one full bill with three wallets and add its transaction links here
 - [x] Create a plan, save a face and start a pot, so all contracts are live
-- [ ] Record the video and add the link to the README
+- [ ] Upload the video and add the link to the README
 - [ ] Publish the X post
 - [ ] Make this repository public
