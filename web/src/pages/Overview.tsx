@@ -1,3 +1,4 @@
+import { useWaiting } from '../lib/typing.ts';
 import { type ReactNode, useMemo, useState } from 'react';
 import { load } from '../lib/alerts.ts';
 import { useBills, useNow } from '../lib/bills.ts';
@@ -54,11 +55,12 @@ export function Overview() {
   const { api, run, busy, step } = useApp(), { bills, failed } = useBills(), now = useNow(), vault = useVault(api.account);
   const [at, setAt] = useState(5), { pots } = usePots(), pals = useMemo(() => friends(bills ?? []), [bills]);
   useTable(pals.map((f) => f.address).slice(0, 60));
+  const waiting = useWaiting('vault') && !vault;
   const flow = useMemo(() => (vault ? months(vault.rows) : []), [vault]), types = useMemo(() => (vault ? kinds(vault.rows) : []), [vault]);
   if (!bills) return failed ? <p role="alert" className="app-note"><b>Could not load your bills.</b> Check your connection and reload.</p> : <div className="grid12"><div className="ghost c8" /><div className="ghost c4" /><div className="ghost c7" /><div className="ghost c5" /></div>;
   const settled = bills.some((b) => b.status === 'paid' && b.joined), news = load(api.account).items.slice(0, 5), days = week(bills, new Date(now * 1000)), saved = regulars();
   const show = () => run('vault', () => openVault(api, bills));
-  const fund = () => run('money', async (onStep) => { onStep('Confirm in your wallet'); await api.addTestMoney(); markFunded(api.account); await openVault(api, bills); });
+  const fund = () => run('money', async (onStep) => { onStep('Confirm in your wallet'); await api.addTestMoney(); markFunded(api.account); if (vault || isGuest()) void openVault(api, bills).catch(() => {}); });
   const top = Math.max(1, ...flow.map((m) => Math.max(m.paid, m.even))), month = flow[at], paid = types.reduce((n, t) => n + t.paid, 0);
   const cover = (what: string) => <div className="covered"><Icon d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /><p>{what}</p><button type="button" className="pill" onClick={show} disabled={Boolean(busy)}>{busy === 'vault' ? 'Opening' : 'Show my numbers'}</button></div>;
   return (
@@ -69,7 +71,7 @@ export function Overview() {
           <a className="pill on-plate solid" href="#new"><Icon d={PLUS} size={16} />Start a bill</a><a className="pill on-plate" href="#send">Send</a><button type="button" className="pill on-plate" onClick={fund} disabled={Boolean(busy)}>{busy === 'money' ? 'Adding' : 'Add $500'}</button></div></div>
         <p className="figure">{vault ? <><sup>$</sup>{format(vault.balance).slice(1)}</> : <span aria-label="Hidden">••••••</span>}</p>
         <dl><div><dt>Held in open bills</dt><dd>{vault ? format(locked(vault.rows)) : '••••'}</dd></div><div><dt>Paid so far</dt><dd>{vault ? format(paid) : '••••'}</dd></div><div><dt>Bills settled</dt><dd>{bills.filter((b) => b.status === 'paid' && b.joined).length}</dd></div></dl>
-        <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? isGuest() ? 'Opening' : 'Sign once in your wallet' : busy === 'money' ? step || 'Adding test dollars' : vault ? 'Hide balance' : 'Show balance'}</button>
+        {waiting ? <p className="eye-note" role="status">Zama is catching up. Your balance opens here by itself.</p> : <button type="button" className="eye" onClick={() => (vault ? closeVault() : show())} disabled={Boolean(busy)}>{busy === 'vault' ? isGuest() ? 'Opening' : 'Sign once in your wallet' : busy === 'money' ? step || 'Adding test dollars' : vault ? 'Hide balance' : 'Show balance'}</button>}
       </section>
       <div className="c4"><Stack bills={needsYou(bills)} now={now} /></div>
 

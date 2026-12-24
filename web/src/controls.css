@@ -31,3 +31,4 @@ a, a:hover, button, button:hover { text-decoration: none !important; }
 
 /* Links inside a sentence */
 :root :is(.prose :is(p, li) a:not(.more-link), .foot-end p a, .note a) { color: inherit; font-weight: 680; } :root .prose :is(p, li) a:not(.more-link) { padding: 1px 6px; border-radius: 6px; background: #f6eaee; color: #741631; }
+:root .eye-note { order: 0; margin: 6px 0 22px; font-size: .94rem; color: #f3dbe2; }

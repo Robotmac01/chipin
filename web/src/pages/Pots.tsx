@@ -1,3 +1,6 @@
+import { POTS } from '../gen/contract.ts';
+import { openSoon } from '../lib/soon.ts';
+import { useSettled, useWaiting } from '../lib/typing.ts';
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useNow } from '../lib/bills.ts';
 import { nameOf, payees, rememberPayee, shorten } from '../lib/book.ts';
@@ -82,9 +85,11 @@ export function PotPage({ id }: { id: number }) {
   const [pot, setPot] = useState<Pot>(), [missing, setMissing] = useState(false), [link, setLink] = useState<string | null>(null), [mine, setMine] = useState<{ gift: number | null; sum: number | null }>(), [amount, setAmount] = useState(''), [problem, setProblem] = useState(''), [short, setShort] = useState(false);
   const load = useCallback(async () => { const l = await lib(), p = await l.getPot(api.account, id); setPot(p); setLink(p.youOrganise || p.joined ? l.potLink(id) : null); return p; }, [api, id]);
   useEffect(() => { load().catch(() => setMissing(true)); }, [load, version]);
+  const waiting = useWaiting(`pot-${id}`);
+  useSettled(parse(amount), (cents) => api.kit.ahead(POTS, cents), pot?.status === 'open' && !busy);
   if (!pot) return missing ? <Panel title="Could not open this pot" className="blank"><p>Check the link and your connection, then try again.</p><a className="btn btn-main" href="#pots">See your pots</a></Panel> : <p className="loading" role="status">Loading</p>;
   const p = pot, late = now >= p.deadline, enough = p.people.length >= LEAST, spent = p.checks >= TRIES, payee = who(p.payee, api.account);
-  const reveal = async () => { await run('potmine', async () => setMine(await (await lib()).openPot(api.kit, await load()))); };
+  const reveal = async () => { await run('potmine', async () => { const l = await lib(); await openSoon(`pot-${id}`, async () => l.openPot(api.kit, await load()), setMine); }); };
   const act = (what: 'takeBack' | 'cancel' | 'rescue') => run(what, async () => { await (await lib()).act(api.kit, what, id); setMine(undefined); });
   async function give(e: FormEvent) {
     e.preventDefault();
@@ -118,7 +123,7 @@ export function PotPage({ id }: { id: number }) {
         <dl><div><dt>Goal</dt><dd>{p.goal ? format(p.goal) : 'Any amount'}</dd></div><div><dt>People</dt><dd>{p.people.length}</dd></div><div><dt>Collected</dt><dd>{mine?.sum != null ? format(mine.sum) : 'Secret'}</dd></div></dl></section>
       <div className="c7 pile"><Panel title={head}>{body}</Panel>{p.status === 'open' && !late && link && <Share link={link} title={p.title} />}</div>
       <div className="c5 pile">
-        {p.joined && <Panel title="Your gift">{mine?.gift != null ? <p className="read"><b>{format(mine.gift)}</b>. Only you can see this.</p> : <button type="button" className="pill" disabled={Boolean(busy)} onClick={reveal}>{busy === 'potmine' ? 'Opening' : 'Show my gift'}</button>}</Panel>}
+        {p.joined && <Panel title="Your gift">{mine?.gift != null ? <p className="read"><b>{format(mine.gift)}</b>. Only you can see this.</p> : waiting ? <p role="status">Zama is catching up. This opens by itself.</p> : <button type="button" className="pill" disabled={Boolean(busy)} onClick={reveal}>{busy === 'potmine' ? 'Opening' : 'Show my gift'}</button>}</Panel>}
         <Panel title={`${p.people.length} of 30 people`}>{p.people.length ? <ul className="kinds">{p.people.map((a) => <li key={a}><Face address={a} you={a.toLowerCase() === api.account.toLowerCase()} size={32} />{who(a, api.account)}<b>••••</b></li>)}</ul> : <p>Nobody has given yet.</p>}
           {p.youOrganise && (p.status === 'open' || p.status === 'checking') && <Button kind="text" busy={busy === 'cancel'} onClick={() => { if (confirm('Cancel this pot? Everyone can take their gift back.')) void act('cancel'); }}>Cancel pot</Button>}
           {p.status !== 'paid' && p.status !== 'cancelled' && now >= p.deadline + RESCUE && <Button kind="quiet" busy={busy === 'rescue'} onClick={() => act('rescue')}>Unlock everyone&rsquo;s money</Button>}</Panel>

@@ -6,6 +6,7 @@ import { ensure } from './faces.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
 import { reader } from './live.ts';
 import { MAX_TOTAL } from './money.ts';
+import { needed } from './soon.ts';
 import type { Kit } from './types.ts';
 
 export type PlanStatus = 'open' | 'checking' | 'decided' | 'cancelled';
@@ -45,6 +46,8 @@ export async function createPlan(kit: Kit, plan: { title: string; options: Optio
 /** Seals your budget on this device, then stores it. Nothing is paid. */
 export async function answer(kit: Kit, id: number, cents: number, onStep: (text: string) => void) {
   if (!Number.isSafeInteger(cents) || cents < 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
+  const sealed = kit.seal(PLANS, cents);
+  sealed.catch(() => {});
   const p = await getPlan(kit.me, id);
   let invite: Hex = '0x';
   if (!p.joined) {
@@ -57,9 +60,9 @@ export async function answer(kit: Kit, id: number, cents: number, onStep: (text:
     });
   }
   onStep('Sealing your budget');
-  const { encryptedValues, inputProof } = await kit.sdk.encrypt({ values: [{ value: BigInt(cents), type: 'euint32' }], contractAddress: PLANS, userAddress: kit.me });
+  const [handle, proof] = await sealed;
   onStep('Confirm in your wallet');
-  await kit.tx(PLANS, abi, 'answer', [BigInt(id), encryptedValues[0], inputProof, invite]);
+  await kit.tx(PLANS, abi, 'answer', [BigInt(id), handle, proof, invite]);
 }
 export async function myBudget(kit: Kit, id: number): Promise<number | null> {
   const sealed = await reader.readContract({ ...live, functionName: 'budgetOf', args: [BigInt(id), kit.me] });
@@ -71,7 +74,7 @@ export async function myBudget(kit: Kit, id: number): Promise<number | null> {
 export async function decide(kit: Kit, id: number, onStep: (text: string) => void) {
   if ((await getPlan(kit.me, id)).status === 'open') { onStep('Comparing sealed budgets'); await kit.tx(PLANS, abi, 'ask', [BigInt(id)]); }
   onStep('Proving the answer');
-  const { result } = await raw(id), { clearValues, decryptionProof } = await kit.sdk.decryption.decryptPublicValues([result]);
+  const { result } = await raw(id), { clearValues, decryptionProof } = await needed(kit.sdk.decryption.decryptPublicValues([result]));
   const pick = Number(clearValues[result]);
   if (!Number.isInteger(pick)) throw new Error('The answer has not arrived yet. Try again in a moment.');
   await kit.tx(PLANS, abi, 'confirm', [BigInt(id), pick, decryptionProof]);

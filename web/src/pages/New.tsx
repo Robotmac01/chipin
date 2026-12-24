@@ -1,3 +1,4 @@
+import { useSettled } from '../lib/typing.ts';
 import { type FormEvent, useEffect, useState } from 'react';
 import { clearDraft, nameOf, payees, rememberPayee, shorten, takeDraft } from '../lib/book.ts';
 import { photoFor } from '../lib/look.ts';
@@ -25,6 +26,7 @@ export function New({ occasion }: { occasion?: string }) {
   const [time, setTime] = useState<number>(86400);
   const [problem, setProblem] = useState<{ field: string; text: string }>();
   const total = parse(amount);
+  useSettled(total, (cents) => api.ahead(cents), !busy);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

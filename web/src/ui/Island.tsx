@@ -16,9 +16,9 @@ export function Island({ quiet = false }: { quiet?: boolean }) {
   const waiting = Boolean(busy && step), box = useRef<HTMLDivElement>(null), [size, setSize] = useState<{ width: number; height: number }>(), from = useRef(0);
   let key = '', inside: ReactNode = null;
   if (error && !quiet) {
-    const stopped = error.startsWith('You cancelled');
+    const stopped = error.startsWith('You cancelled'), [head, small] = stopped ? ['Cancelled', 'Nothing was sent'] : error.split('|');
     key = `error-${error}`;
-    inside = <div className="island-in" role="alert"><Sign kind={stopped ? 'stop' : 'oops'} /><span><b>{stopped ? 'Cancelled' : error}</b>{stopped && <small>Nothing was sent</small>}{report && <CopyReport key={report} report={report} />}</span><button type="button" className="island-x" aria-label="Close" onClick={clearError}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d={SIGN.stop} /></svg></button></div>;
+    inside = <div className="island-in" role="alert">{small && !stopped ? <i className="sign is-wait" /> : <Sign kind={stopped ? 'stop' : 'oops'} />}<span><b>{head}</b>{small && <small>{small}</small>}{report && <CopyReport key={report} report={report} />}</span><button type="button" className="island-x" aria-label="Close" onClick={clearError}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d={SIGN.stop} /></svg></button></div>;
   } else if (waiting && !quiet) {
     key = `wait-${step}`;
     inside = <div className="island-in"><i className="sign is-wait" /><span><b>{step}</b></span></div>;

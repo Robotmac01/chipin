@@ -1,3 +1,6 @@
+import { PLANS } from '../gen/contract.ts';
+import { openSoon } from '../lib/soon.ts';
+import { useSettled, useWaiting } from '../lib/typing.ts';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useNow } from '../lib/bills.ts';
 import { nameOf, setDraft, shorten } from '../lib/book.ts';
@@ -115,6 +118,8 @@ export function PlanPage({ id }: { id: number }) {
   }, [api, id]);
   useEffect(() => { load().catch(() => setMissing(true)); }, [load, version]);
   useTable(plan?.people ?? []);
+  const waiting = useWaiting(`plan-${id}`);
+  useSettled(parse(amount), (cents) => api.kit.ahead(PLANS, cents), plan?.status === 'open' && !busy);
   if (!plan) return missing ? <Panel title="Could not open this plan" className="blank"><p>Check the link and your connection, then try again.</p><a className="btn btn-main" href="#plans">See your plans</a></Panel> : <p className="loading" role="status">Loading</p>;
   const p = plan, late = now >= p.deadline, open = p.status === 'open', enough = p.people.length >= LEAST, typed = parse(amount), chosen = p.options[p.pick - 1];
   async function seal(e: FormEvent) {
@@ -137,7 +142,7 @@ export function PlanPage({ id }: { id: number }) {
       <div className="c5 pile">
         <Panel title="The list" end={<small>For one person</small>}><Menu options={p.options} reach={typed ?? mine} pick={p.status === 'decided' ? p.pick : undefined} />{open && (typed ?? mine) != null && <p className="menu-note">The marks show what fits your budget. Only you see them.</p>}</Panel>
         {open && !late && !p.joined && <Panel title="Your budget">{p.invited || p.youOrganise ? form('The most you can spend', 'Seal my budget') : <p>Ask for the invite link to this plan.</p>}</Panel>}
-        {open && p.joined && <Panel title="Your budget is sealed"><p>{!enough ? `It needs ${LEAST - p.people.length} more, so that nobody can be worked out.` : p.youOrganise ? 'Decide now, or wait for more people. You can only ask once.' : 'The organiser can decide now. Anyone can once time is up.'}</p>{mine != null ? <p className="read"><b>{format(mine)}</b>. Only you can see this.</p> : <button type="button" className="pill" disabled={Boolean(busy)} onClick={() => run('mybudget', async () => setMine(await (await lib()).myBudget(api.kit, id)))}>{busy === 'mybudget' ? 'Opening' : 'Show my budget'}</button>}
+        {open && p.joined && <Panel title="Your budget is sealed"><p>{!enough ? `It needs ${LEAST - p.people.length} more, so that nobody can be worked out.` : p.youOrganise ? 'Decide now, or wait for more people. You can only ask once.' : 'The organiser can decide now. Anyone can once time is up.'}</p>{mine != null ? <p className="read"><b>{format(mine)}</b>. Only you can see this.</p> : waiting ? <p role="status">Zama is catching up. This opens by itself.</p> : <button type="button" className="pill" disabled={Boolean(busy)} onClick={() => run('mybudget', async () => { const l = await lib(); await openSoon(`plan-${id}`, () => l.myBudget(api.kit, id), setMine); })}>{busy === 'mybudget' ? 'Opening' : 'Show my budget'}</button>}
           {!late && <details className="extra"><summary>Change it</summary>{form('The most you can spend', 'Seal the new budget')}</details>}</Panel>}
         {open && late && !enough && <Panel title="Not enough answers"><p>Fewer than three people answered in time, so nothing can be decided.</p><a className="btn btn-quiet" href="#newplan">Start again</a></Panel>}
         {open && !late && link && <Invite link={link} title={p.title} />}

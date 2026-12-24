@@ -7,7 +7,8 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
 import { CHIPIN as chip, CREATOR, chipInAbi } from '../gen/contract.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
-import { soon } from './soon.ts';
+import { sealer } from './ahead.ts';
+import { needed, soon } from './soon.ts';
 import { MAX_TOTAL } from './money.ts';
 import { keepReceipt } from './receipts.ts';
 import type { Api, Bill, Kit, Status } from './types.ts';
@@ -78,8 +79,18 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
     return receipt;
   }
   const send = (functionName: string, args: readonly unknown[]) => tx(chip, chipInAbi as unknown as Abi, functionName, args, functionName === 'createBill' ? 0 : Number(args[0]));
+  const okay = (value: number) => Number.isSafeInteger(value) && value >= 0 && value <= MAX_TOTAL;
+  const seals = sealer(async (contract, value) => {
+    const { encryptedValues, inputProof } = await sdk.encrypt({ values: [{ value: BigInt(value), type: 'euint32' }], contractAddress: contract as Address, userAddress: me });
+    return [encryptedValues[0], inputProof] as const;
+  });
   const kit: Kit = {
     me, sdk, tx, changed, ready: prepare,
+    ahead(contract, value) { if (okay(value)) seals.ahead(contract, value); },
+    async seal(contract, value) {
+      if (!okay(value)) throw new Error('That amount is not valid.');
+      return seals.take(contract, value);
+    },
     balance: async () => toCents(await token.balanceOf(me)),
     async allow(spender, until) { if (!(await token.isOperator(me, spender))) await token.setOperator(spender, until); },
     async deploy(data) {
@@ -89,11 +100,6 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       if (receipt.status !== 'success') throw new Error('The network turned this down. Try again.');
     },
   };
-  async function encrypt(value: number) {
-    if (!Number.isSafeInteger(value) || value < 0 || value > MAX_TOTAL) throw new Error('That amount is not valid.');
-    const { encryptedValues, inputProof } = await sdk.encrypt({ values: [{ value: BigInt(value), type: 'euint32' }], contractAddress: chip, userAddress: me });
-    return [encryptedValues[0], inputProof] as const;
-  }
   const readBill = (id: number) => publicClient.readContract({ address: chip, abi: chipInAbi, functionName: 'getBill', args: [BigInt(id)] });
   const readPerson = (id: number) => publicClient.readContract({ address: chip, abi: chipInAbi, functionName: 'getPerson', args: [BigInt(id), me] });
 
@@ -117,6 +123,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
     kit,
     get,
     prepare,
+    ahead: (cents) => kit.ahead(chip, cents),
     async list() {
       const ids = await publicClient.readContract({ address: chip, abi: chipInAbi, functionName: 'billsOf', args: [me] });
       return (await Promise.all(ids.map((id) => get(Number(id))))).reverse();
@@ -158,7 +165,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       onStep?.('Getting ready');
       await prepare();
       onStep?.('Encrypting the total');
-      const [handle, proof] = await encrypt(total);
+      const [handle, proof] = await kit.seal(chip, total);
       onStep?.('Confirm in your wallet');
       const receipt = await send('createBill', [title, payee, privateKeyToAccount(secret).address, window, handle, proof]);
       for (const log of receipt.logs) {
@@ -185,17 +192,15 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
           primaryType: 'Invite', message: { billId: BigInt(id), guest: me },
         });
       }
-      // The contract takes nothing you do not have. These checks only explain why, so a slow answer never blocks anyone.
-      const limit = async (h: Hex) => Number((await sdk.decryption.decryptValues([{ encryptedValue: h, contractAddress: chip }]))[h] ?? 0);
-      const before = p.joined ? await soon(limit(p.limit)) : 0, funds = await soon(token.balanceOf(me));
+      // Seal while the balance is checked. The contract takes nothing you do not have, so a slow answer never blocks anyone.
+      const sealed = kit.seal(chip, cents);
+      sealed.catch(() => {});
+      const funds = await soon(token.balanceOf(me));
       if (funds !== undefined && toCents(funds) < cents) throw new Error('Your balance is too low for that limit. Add test money or enter less.');
       // Permission ends one hour after the deadline, and the contract only collects when you chip in.
       if (!(await token.isOperator(me, chip))) await token.setOperator(chip, Number(b.deadline) + 3600);
-      const [handle, proof] = await encrypt(cents);
+      const [handle, proof] = await sealed;
       await send('chipIn', [BigInt(id), handle, proof, invite]);
-      const after = await readPerson(id);
-      const held = await soon(limit(after.limit));
-      if (held !== undefined && before !== undefined && held <= before) throw new Error('No money arrived, so your limit did not change. Check your balance and try again.');
     },
     async leave(id) { await send('leave', [BigInt(id)]); },
     async cancel(id) { await send('cancel', [BigInt(id)]); },
@@ -209,7 +214,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       }
       if (STATUS[b.status] === 'checking') {
         onStep('Checking the answer');
-        const { clearValues, decryptionProof } = await sdk.decryption.decryptPublicValues([b.covered]);
+        const { clearValues, decryptionProof } = await needed(sdk.decryption.decryptPublicValues([b.covered]));
         const covered = Boolean(clearValues[b.covered]);
         await send('confirm', [BigInt(id), covered, decryptionProof]);
         if (!covered) return false;

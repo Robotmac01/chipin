@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { openSoon } from './soon.ts';
 import type { Row } from './history.ts';
 import type { Api, Bill } from './types.ts';
 
@@ -10,9 +11,12 @@ const put = (v: Vault | null) => { vault = v; listeners.forEach((l) => l()); };
 
 export const closeVault = () => put(null);
 export async function openVault(api: Api, bills: Bill[]) {
-  const rows: Row[] = [];
-  for (const bill of bills.filter((b) => b.joined && b.status !== 'cancelled')) rows.push({ ...(await api.mine(bill.id)), bill });
-  put({ account: api.account, balance: await api.balance(), rows });
+  await openSoon('vault', async () => {
+    // The first one asks a wallet to sign. After that the rest open together.
+    const balance = await api.balance();
+    const rows = await Promise.all(bills.filter((b) => b.joined && b.status !== 'cancelled').map(async (bill): Promise<Row> => ({ ...(await api.mine(bill.id)), bill })));
+    return { account: api.account, balance, rows };
+  }, put);
 }
 export function useVault(account: string) {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => vault);

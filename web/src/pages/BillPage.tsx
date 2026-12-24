@@ -1,4 +1,5 @@
-import { soon } from '../lib/soon.ts';
+import { openSoon } from '../lib/soon.ts';
+import { useSettled, useWaiting } from '../lib/typing.ts';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { ago, load, say } from '../lib/alerts.ts';
 import { deadlineLink, nameOf, regulars, reminderLink, saveRegular, setDraft, setName, shorten } from '../lib/book.ts';
@@ -77,7 +78,8 @@ export function BillPage({ id }: { id: number }) {
   const [step, setStep] = useState<Step>();
   const [short, setShort] = useState(false);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
-  const ask = useRef(0);
+  const ask = useRef(0), waiting = useWaiting(`bill-${id}`);
+  useSettled(parse(amount), (cents) => api.ahead(cents), bill?.status === 'open' && !busy);
 
   useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000); return () => clearInterval(t); }, []);
   useEffect(() => { api.get(id).then(setBill, () => setMissing(true)); }, [api, id, version]);
@@ -88,7 +90,7 @@ export function BillPage({ id }: { id: number }) {
   useEffect(() => {
     if (!open || !stamp) return;
     const n = ++ask.current;
-    api.mine(id).then((m) => n === ask.current && setMine(m), () => {});
+    openSoon(`bill-${id}`, () => api.mine(id), (m) => { if (n === ask.current) setMine(m); }).catch(() => {});
   }, [api, id, open, stamp]);
 
   if (missing) return <div className="empty"><h1>Could not open this bill</h1><p>Check the link and your connection, then try again.</p><a className="btn btn-main" href="#bills">See your bills</a></div>;
@@ -105,7 +107,7 @@ export function BillPage({ id }: { id: number }) {
     const cents = parse(amount);
     if (!cents) return setProblem('Enter an amount, like 80 or 45.50.');
     setProblem('');
-    const first = !bill?.joined, ok = await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); const seen = await soon(api.mine(id)); if (seen) { setMine(seen); setOpen(true); } return true; });
+    const first = !bill?.joined, ok = await run('chip', async () => { await api.chipIn(id, cents); setAmount(''); setShort(false); setOpen(true); return true; });
     // Someone who typed a name wants friends to see it. If this fails they are still on the bill, and can do it from their page.
     if (ok && first && isGuest(api.account)) await run('name', async (onStep) => { try { onStep('Showing your name to the table'); await (await import('../lib/faces.ts')).sayWho(api.kit, id, () => {}); } catch { /* Optional. */ } });
   }
@@ -115,7 +117,7 @@ export function BillPage({ id }: { id: number }) {
     setStep(undefined);
     if (covered === false) setShort(true);
   }
-  const reveal = !open && <Button kind="quiet" busy={busy === 'mine'} onClick={() => run('mine', async () => { setMine(await api.mine(id)); setOpen(true); })}>{busy === 'mine' ? 'Opening' : 'Show my numbers'}</Button>;
+  const reveal = waiting ? <small role="status">Zama is catching up. Your numbers open here by themselves.</small> : !open && <Button kind="quiet" busy={busy === 'mine'} onClick={() => run('mine', () => openSoon(`bill-${id}`, () => api.mine(id), (m) => { setMine(m); setOpen(true); }))}>{busy === 'mine' ? 'Opening' : 'Show my numbers'}</Button>;
 
   const form = (label: string, action: string) => (
     <form onSubmit={add} noValidate className="limit">

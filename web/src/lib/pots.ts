@@ -1,4 +1,4 @@
-import { soon } from './soon.ts';
+import { needed, soon } from './soon.ts';
 import { type Abi, type Address, type Hex, decodeEventLog, isAddress, isAddressEqual } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { POTS_DATA } from '../gen/code.ts';
@@ -45,7 +45,8 @@ export async function createPot(kit: Kit, pot: { title: string; payee: string; w
 }
 export async function give(kit: Kit, id: number, cents: number, onStep: (text: string) => void) {
   if (!Number.isSafeInteger(cents) || cents <= 0 || cents > MAX_TOTAL) throw new Error('That amount is not valid.');
-  await kit.ready();
+  const sealed = kit.seal(POTS, cents);
+  sealed.catch(() => {});
   const funds = await soon(kit.balance());
   if (funds !== undefined && funds < cents) throw new Error('Your balance is too low. Add test dollars or enter less.');
   const p = await getPot(kit.me, id);
@@ -62,9 +63,9 @@ export async function give(kit: Kit, id: number, cents: number, onStep: (text: s
   onStep('Allow this pot to collect your gift');
   await kit.allow(POTS, p.deadline + 3600);
   onStep('Sealing your gift');
-  const { encryptedValues, inputProof } = await kit.sdk.encrypt({ values: [{ value: BigInt(cents), type: 'euint32' }], contractAddress: POTS, userAddress: kit.me });
+  const [handle, proof] = await sealed;
   onStep('Confirm in your wallet');
-  await kit.tx(POTS, abi, 'give', [BigInt(id), encryptedValues[0], inputProof, invite]);
+  await kit.tx(POTS, abi, 'give', [BigInt(id), handle, proof, invite]);
 }
 /** Your own gift, and the sum if the pot was for you and has been paid. */
 export async function openPot(kit: Kit, p: Pot): Promise<{ gift: number | null; sum: number | null }> {
@@ -81,7 +82,7 @@ export async function finish(kit: Kit, id: number, onStep: (text: string) => voi
   if (p.status === 'checking') {
     onStep('Proving the answer');
     const { reached } = await raw(id);
-    const { clearValues, decryptionProof } = await kit.sdk.decryption.decryptPublicValues([reached]);
+    const { clearValues, decryptionProof } = await needed(kit.sdk.decryption.decryptPublicValues([reached]));
     const yes = Boolean(clearValues[reached]);
     await kit.tx(POTS, abi, 'confirm', [BigInt(id), yes, decryptionProof]);
     if (!yes) return false;

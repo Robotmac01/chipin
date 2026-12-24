@@ -37,6 +37,10 @@ export interface Kit {
   /** Lets a contract collect only when you act, until the time given. */
   allow(spender: Address, until: number): Promise<void>;
   ready(): Promise<void>;
+  /** Seals an amount for one contract. */
+  seal(contract: Address, value: number): Promise<readonly [Hex, Hex]>;
+  /** Starts sealing before the button is pressed. */
+  ahead(contract: Address, value: number): void;
   /** Sends a transaction that puts a contract on the network. */
   deploy(data: Hex): Promise<void>;
   changed(): void;
@@ -47,6 +51,8 @@ export interface Api {
   kit: Kit;
   /** Fetches the encryption files early, so the first tap is quick. */
   prepare(): Promise<void>;
+  /** Starts sealing an amount for a bill while it is being typed. */
+  ahead(cents: number): void;
   list(): Promise<Bill[]>;
   get(id: number): Promise<Bill>;
   mine(id: number): Promise<Mine>;
