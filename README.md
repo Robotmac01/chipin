@@ -15,14 +15,18 @@ Split the bill by what each person can afford. Everyone sets a secret limit, the
 
 The proof page asks Zama's access list, live, who may open each stored number.
 
-[Bill 2](https://chipin.mobin-api.workers.dev/#proof-2) was made on the live site by three test accounts without a wallet: [created](https://testnet.bscscan.com/tx/0x00e02c55863747aaa136424d41a785c3d2256a476e1d1a4947e686c87c2efc78), then one sealed limit each, [first](https://testnet.bscscan.com/tx/0xc68d36c28d64dfa3b5fb90437f5cbbb84561a83af5660732c215a79b6557ff6f), [second](https://testnet.bscscan.com/tx/0x7a68d9eec14b39b433ab76f11f45720fbc6205653ef81c9c2c312150c55c2dbd) and [third](https://testnet.bscscan.com/tx/0x738dac0402f5ea5b80ce5de920447b8d10651e151ddf30f6448a25447ff95f61). [A plan](https://testnet.bscscan.com/tx/0x6c28a683c1182a4d1258bfddacba962764038e355cdcbb8f7fd9c521c5341126) and [a pot](https://testnet.bscscan.com/tx/0x358e2f4e5d9a16a5d06bf23dc672d6dfdb022d0b7a63c006c500ab0737947b73) followed.
+[Bill 2](https://chipin.mobin-api.workers.dev/#proof-2) was made on the live site by three test accounts without a wallet: [created](https://testnet.bscscan.com/tx/0x00e02c55863747aaa136424d41a785c3d2256a476e1d1a4947e686c87c2efc78), then one sealed limit each, [first](https://testnet.bscscan.com/tx/0xc68d36c28d64dfa3b5fb90437f5cbbb84561a83af5660732c215a79b6557ff6f), [second](https://testnet.bscscan.com/tx/0x7a68d9eec14b39b433ab76f11f45720fbc6205653ef81c9c2c312150c55c2dbd) and [third](https://testnet.bscscan.com/tx/0x738dac0402f5ea5b80ce5de920447b8d10651e151ddf30f6448a25447ff95f61). Then [the split ran on the encrypted limits](https://testnet.bscscan.com/tx/0xc7dd7b4feece90d46ad81c79d1228eae7b1035e3755cf656a41ee8b26ce9b1f4). [A plan](https://testnet.bscscan.com/tx/0x6c28a683c1182a4d1258bfddacba962764038e355cdcbb8f7fd9c521c5341126) and [a pot](https://testnet.bscscan.com/tx/0x358e2f4e5d9a16a5d06bf23dc672d6dfdb022d0b7a63c006c500ab0737947b73) followed.
+
+| ![A bill, started](docs/images/start.jpg) | ![A bill with three sealed limits](docs/images/bill.jpg) | ![A plan with one sealed budget](docs/images/plan.jpg) |
+| --- | --- | --- |
+| A bill, started | Three limits, sealed | A plan |
 
 ## For judges: five steps
 
 1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
 2. Open [the app](https://chipin.mobin-api.workers.dev/#app) and type a name. It makes a test account, covers the network fee and adds $500 in test dollars. No wallet needed, or use your own.
 3. Start a bill and open its link in two more browsers or private windows. Type a name in each and set a limit.
-4. Split it. The payee gets the exact total and each person gets their change.
+4. Split it. The payee gets the exact total and each person gets their change. If Zama's test network is behind, the page says Almost done and any person on the bill can press Continue later.
 5. Open the proof page again. The limits and shares are still closed.
 
 ## The problem
@@ -86,7 +90,8 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Bills contract | Live on BNB testnet |
 | Plans, Pots and Faces contracts | Live on BNB testnet since 24 December 2026, each put there by its first user |
 | Joining, sealing limits, budgets, gifts and names | Run on the live site by three test accounts |
-| Final split and payout, plan decision and pot payout on testnet | Not finished yet. They wait for Zama's test network, see [SECURITY.md](SECURITY.md) |
+| Working out a split on encrypted limits | [Run on testnet](https://testnet.bscscan.com/tx/0xc7dd7b4feece90d46ad81c79d1228eae7b1035e3755cf656a41ee8b26ce9b1f4) on 24 December 2026 |
+| Payout after a split, plan decision and pot payout on testnet | Not finished yet. They wait for Zama's test network, see [SECURITY.md](SECURITY.md) |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).
@@ -96,8 +101,8 @@ Known limits are in [SECURITY.md](SECURITY.md).
 Needs Node 22 or later. There are no keys or settings to add.
 
 ```sh
-cd contracts && npm install && npm test
-cd ../web && npm install && npm test && npm run dev
+cd contracts && npm ci && npm test
+cd ../web && npm ci && npm test && npm run dev
 ```
 
 ## Tests

@@ -22,7 +22,8 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 
 ## Before submitting
 
-- [ ] Run one full bill with three wallets and add its transaction links here
+- [x] Work out a split between three accounts: [transaction](https://testnet.bscscan.com/tx/0xc7dd7b4feece90d46ad81c79d1228eae7b1035e3755cf656a41ee8b26ce9b1f4)
+- [ ] Finish that bill's payout and add its link here
 - [x] Create a plan, save a face and start a pot, so all contracts are live
 - [ ] Upload the video and add the link to the README
 - [ ] Publish the X post
