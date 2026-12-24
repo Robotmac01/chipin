@@ -27,4 +27,4 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 - [x] Create a plan, save a face and start a pot, so all contracts are live
 - [x] Upload the video and add the link to the README
 - [x] Publish the X post
-- [ ] Make this repository public
+- [x] Make this repository public
