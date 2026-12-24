@@ -101,7 +101,7 @@ export function PotPage({ id }: { id: number }) {
   const form = (label: string, action: string) => (
     <form className="send" onSubmit={give} noValidate><div className="field"><label htmlFor="gift">{label}</label><input id="gift" className="big-input" value={amount} onChange={(e) => { setAmount(e.target.value); setProblem(''); }} placeholder="$0" inputMode="decimal" autoComplete="off" /></div>
       <div className="chips">{['10', '25', '50', '100'].map((a) => <button key={a} type="button" onClick={() => { setAmount(a); setProblem(''); }}>${a}</button>)}</div>
-      {problem && <small className="problem" role="alert">{problem}</small>}<button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'give'}>{busy === 'give' ? step || 'Sealing your gift' : action}</button>{busy === 'give' && <small role="status">This can take a minute. Watch for your wallet.</small>}</form>
+      {problem && <small className="problem" role="alert">{problem}</small>}<button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'give'}>{busy === 'give' ? step || 'Sealing your gift' : action}</button>{busy === 'give' && <small role="status">This can take a minute.{isGuest(api.account) ? '' : ' Watch for your wallet.'}</small>}</form>
   );
   const finisher = (text: string) => <Button busy={busy === 'finish'} onClick={finish}>{busy === 'finish' ? step || 'Working' : text}</Button>;
   function panel(): [string, ReactNode] {
