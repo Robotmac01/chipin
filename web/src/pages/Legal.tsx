@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { MAX_CHECKS } from '../lib/types.ts';
 import { NETWORK } from '../lib/wallet.ts';
 import { Backdrop } from '../ui/Bits.tsx';
 import { FAQ, Questions } from './Home.tsx';
@@ -70,11 +69,11 @@ export function Security() {
       <h2>Your privacy</h2>
       <ul>
         <li>Your limit is encrypted on your device and never opened to work out the split.</li>
-        <li>Only one answer becomes public: whether the bill is covered. It is proven before any money moves.</li>
+        <li>Nothing about a bill is opened in public, not even whether the limits covered it. Money moves while that answer is still encrypted.</li>
         <li>In a plan, only the place that suits everyone becomes public. Budgets are never opened, and a plan can be asked once.</li>
         <li>In a pot, nobody can see a single gift, not even the person who receives the money.</li>
         <li>Your photo is locked with a key that only people on your bills can open.</li>
-        <li>A bill can be tried {MAX_CHECKS} times, so nobody can learn limits by trying again and again.</li>
+        <li>A bill can be split once, so nobody can learn limits by trying again and again.</li>
       </ul>
       <h2>What people can still learn</h2>
       <ul>

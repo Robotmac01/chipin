@@ -2,7 +2,8 @@ import type { Known } from './known.ts';
 import type { ZamaSDK } from '@zama-fhe/sdk';
 import type { Abi, Address, Hex, TransactionReceipt } from 'viem';
 
-export type Status = 'open' | 'checking' | 'paying' | 'paid' | 'cancelled';
+/** Paid means settled: either the payee has the total, or the limits fell short and everyone was refunded. Only people on the bill can open which. */
+export type Status = 'open' | 'paying' | 'paid' | 'cancelled';
 
 export interface Bill {
   id: number;
@@ -10,7 +11,6 @@ export interface Bill {
   youOrganise: boolean;
   payee: string;
   status: Status;
-  checks: number;
   deadline: number;
   people: { address: string; name: string; you: boolean }[];
   joined: boolean;
@@ -22,11 +22,13 @@ export interface Mine {
   total: number | null;
   limit: number;
   share: number | null;
+  /** Whether the limits covered the bill. */
+  covered: boolean | null;
 }
 
 export interface NewBill { title: string; total: number; payee: string; window: number }
 
-export type Step = 'Working out the split' | 'Checking the answer' | 'Paying the bill';
+export type Step = 'Working out the split' | 'Settling the bill';
 
 /** What the photo and pot features need from the connected wallet. */
 export interface Kit {
@@ -67,8 +69,6 @@ export interface Api {
   balance(): Promise<number>;
   /** Your balance if this device can tell without asking Zama. */
   known(): Promise<Known | undefined>;
-  /** Waits until Zama has answered for a split. */
-  answered(id: number): Promise<boolean>;
   addTestMoney(): Promise<void>;
   /** Sends test dollars to a friend. The amount is encrypted. Returns the transaction. */
   send(to: string, cents: number): Promise<string>;
@@ -77,13 +77,12 @@ export interface Api {
   leave(id: number): Promise<void>;
   cancel(id: number): Promise<void>;
   rescue(id: number): Promise<void>;
-  /** Runs whatever is left to do. Returns false when the limits do not cover the bill. */
-  split(id: number, onStep: (step: Step) => void): Promise<boolean>;
+  /** Runs whatever is left to do. It never waits for a decryption. */
+  split(id: number, onStep: (step: Step) => void): Promise<void>;
   inviteLink(id: number): string | null;
   subscribe(listener: () => void): () => void;
 }
 
 export const MAX_PEOPLE = 6;
 export const MIN_PEOPLE = 3;
-export const MAX_CHECKS = 3;
 export const RESCUE_DELAY = 3 * 86400;

@@ -28,8 +28,8 @@ function Begin() {
 
 export const FAQ: [string, string][] = [
   ['What if someone sets a low limit on purpose?', 'They pay less and nobody knows it was them. Chip In is for people who trust each other.'],
-  ['When does my money move?', 'Your limit is held when you join. Once the bill is covered, your share is paid and the rest returns to you.'],
-  ['What if we fall short?', 'Nothing is paid. Anyone can add more, or leave and take everything back.'],
+  ['When does my money move?', 'Your limit is held when you join. When the bill is split, your share is paid and the rest returns to you.'],
+  ['What if we fall short?', 'Nothing is paid and everyone gets their full limit back. Only people on the bill can see that it fell short.'],
   ['Why at least three people?', 'With two, you could work out the other limit by subtraction.'],
   ['Can friends tell someone paid less?', 'Anyone paying more than an even share can tell that somebody paid less. They cannot tell who.'],
   ['What do I need?', 'Just a name. Chip In makes you a test account, covers the network fee and gives you test dollars. If you have a wallet, such as MetaMask or Rabby, you can use that instead.'],

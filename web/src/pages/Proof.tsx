@@ -7,7 +7,7 @@ import '../app.css';
 import '../ui/face.css';
 
 const out = { target: '_blank', rel: 'noopener noreferrer' };
-const STATUS = ['Open', 'Checking the split', 'Paying', 'Paid in full', 'Cancelled'];
+const STATUS = ['Open', 'Settling', 'Settled', 'Cancelled'];
 const lib = () => import('../lib/proof.ts');
 const Yes = ({ on }: { on: boolean }) => (on ? <b className="can">Can open</b> : <span className="cannot">Cannot</span>);
 
@@ -44,7 +44,7 @@ export function Proof({ id }: { id?: number }) {
           <div className="scroll"><table><thead><tr><th scope="col">Number</th><th scope="col">What is stored</th><th scope="col">Belongs to</th><th scope="col">Owner</th><th scope="col">Organiser</th><th scope="col">Public</th></tr></thead>
             <tbody>{bill.items.map((i) => <tr key={i.what}><th scope="row">{i.what}</th><td className="mono" title={i.handle}>{i.handle.slice(0, 12)}...{i.handle.slice(-6)}</td><td>{owner(i)}</td><td>{i.owner ? <Yes on={i.ownerCan} /> : ''}</td><td><Yes on={i.organiser} /></td><td><Yes on={i.everyone} /></td></tr>)}</tbody></table></div>
           <p className="verdict">{secret.length ? <>{leaks === 0 && <Tick />}{leaks ? `${leaks} of these can be opened by someone other than its owner.` : `${secret.length} private ${secret.length === 1 ? 'number' : 'numbers'}. Only the owner can open each one. Nobody else on the bill can, and neither can the public.`}</> : 'Nobody has set a limit on this bill yet.'}</p>
-          <small>An organiser who is also on the bill can open their own numbers. A share opens to its owner once the bill is covered. The contract can calculate with these numbers but cannot show them.</small>
+          <small>An organiser who is also on the bill can open their own numbers. A share opens to its owner after the split. Whether the limits covered the bill is stored as Outcome, and only people on the bill and the payee can open it. The contract can calculate with these numbers but cannot show them.</small>
         </>}
       </section>
       <section className="panel-box"><header><h2>3. Run the private part yourself</h2><a className="pill" href="/#check">Start the check</a></header><p>Your browser makes a throwaway account, encrypts a number and asks the contract to accept it. It sends nothing and costs nothing.</p></section>

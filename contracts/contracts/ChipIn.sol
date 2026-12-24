@@ -15,13 +15,15 @@ import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 ///      limit, everyone else pays L, and the rest of each limit is returned. Amounts are held in
 ///      cents (euint32) and moved in token units (euint64, 6 decimals).
 ///
+///      Whether the limits cover the total is never made public. The contract acts on that answer
+///      while it is encrypted: covered pays the total, not covered pays zero and returns every
+///      limit in full. Both look the same from outside, and nothing waits for a decryption.
+///
 ///      The contract has no owner, no upgrade path and no fee. Money can only go to the payee
 ///      chosen at creation or back to the person who locked it.
 contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
     uint8 public constant MIN_PEOPLE = 3;
     uint8 public constant MAX_PEOPLE = 6;
-    /// @dev Every failed check reveals one bit about the sum of limits, so checks are capped.
-    uint8 public constant MAX_CHECKS = 3;
     uint32 public constant MAX_TOTAL = 100_000_00;
     uint32 public constant MIN_WINDOW = 10 minutes;
     uint32 public constant MAX_WINDOW = 30 days;
@@ -32,7 +34,6 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
 
     enum Status {
         Open,
-        Checking,
         Paying,
         Paid,
         Cancelled
@@ -44,12 +45,11 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         address payee;
         address inviteKey;
         Status status;
-        uint8 checks;
         uint8 returned;
         bool payeePaid;
-        uint32 window;
         uint64 deadline;
         euint32 total;
+        euint32 payment;
         ebool covered;
     }
 
@@ -72,10 +72,8 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
     event BillCreated(uint256 indexed id, address indexed organiser, address indexed payee);
     event ChippedIn(uint256 indexed id, address indexed person);
     event Left(uint256 indexed id, address indexed person);
-    event CheckStarted(uint256 indexed id, uint8 check);
-    event NotEnoughYet(uint256 indexed id);
-    event Covered(uint256 indexed id);
-    event BillPaid(uint256 indexed id);
+    event BillSplit(uint256 indexed id);
+    event BillSettled(uint256 indexed id);
     event BillCancelled(uint256 indexed id);
 
     error InvalidSettings();
@@ -87,7 +85,6 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
     error TooFewPeople();
     error StillOpen();
     error DeadlinePassed();
-    error NoChecksLeft();
     error TooEarly();
 
     constructor(IERC7984 token_) EIP712("ChipIn", "1") {
@@ -125,7 +122,6 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         b.organiser = msg.sender;
         b.payee = payee;
         b.inviteKey = inviteKey;
-        b.window = window;
         b.deadline = uint64(block.timestamp) + window;
         b.total = FHE.min(FHE.fromExternal(encTotal, inputProof), MAX_TOTAL);
         FHE.allowThis(b.total);
@@ -174,7 +170,7 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         emit ChippedIn(id, msg.sender);
     }
 
-    /// @notice Leave and take everything back. Always possible before a check, and after cancelling.
+    /// @notice Leave and take everything back. Always possible before the split, and after cancelling.
     function leave(uint256 id) external nonReentrant {
         Bill storage b = _bills[id];
         if (b.status != Status.Open && b.status != Status.Cancelled) revert WrongStatus();
@@ -191,17 +187,16 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
     function cancel(uint256 id) external nonReentrant {
         Bill storage b = _bills[id];
         if (msg.sender != b.organiser) revert NotOrganiser();
-        if (b.status != Status.Open && b.status != Status.Checking) revert WrongStatus();
+        if (b.status != Status.Open) revert WrongStatus();
         b.status = Status.Cancelled;
         emit BillCancelled(id);
     }
 
     /// @notice Unlock everyone's money if a bill is left unfinished. Anyone can call this.
-    /// @dev Covers an absent organiser, a decryption outage and a payee who cannot receive.
+    /// @dev Covers an absent organiser and a payee who cannot receive.
     function rescue(uint256 id) external nonReentrant {
         Bill storage b = _bills[id];
         bool unfinished = b.status == Status.Open ||
-            b.status == Status.Checking ||
             (b.status == Status.Paying && !b.payeePaid);
         if (b.organiser == address(0) || !unfinished) revert WrongStatus();
         if (block.timestamp < b.deadline + RESCUE_DELAY) revert TooEarly();
@@ -211,49 +206,37 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
 
     // Split
 
-    /// @notice Close the bill and work out the split, still encrypted.
-    /// @dev The organiser can do this at any time. Anyone can once the deadline passes, so an
-    ///      absent organiser cannot stall it and a stranger cannot waste checks early. Only one answer becomes public: whether the limits cover the total.
-    function checkBill(uint256 id) external nonReentrant {
+    /// @notice Close the bill and work out who pays what, still encrypted.
+    /// @dev The organiser can do this at any time. Anyone on the bill can once the deadline passes,
+    ///      so an absent organiser cannot stall it and a stranger cannot close it. A bill is split
+    ///      once, so nobody can learn limits by trying again and again.
+    function splitBill(uint256 id) external nonReentrant {
         Bill storage b = _bills[id];
         if (b.organiser == address(0) || b.status != Status.Open) revert WrongStatus();
-        uint256 n = _roster[id].length;
+        address[] storage roster = _roster[id];
+        uint256 n = roster.length;
         if (n < MIN_PEOPLE) revert TooFewPeople();
-        if (msg.sender != b.organiser && block.timestamp < b.deadline) revert StillOpen();
-        if (b.checks == MAX_CHECKS) revert NoChecksLeft();
-
-        b.status = Status.Checking;
-        b.checks++;
-        _split(id, b, n);
-        FHE.allowThis(b.covered);
-        FHE.makePubliclyDecryptable(b.covered);
-        emit CheckStarted(id, b.checks);
-    }
-
-    /// @notice Record the answer with proof from Zama's key network.
-    /// @dev A false answer reopens the bill so people can add more.
-    function confirm(uint256 id, bool covered, bytes calldata decryptionProof) external nonReentrant {
-        Bill storage b = _bills[id];
-        if (b.organiser == address(0) || b.status != Status.Checking) revert WrongStatus();
-        bytes32[] memory handles = new bytes32[](1);
-        handles[0] = FHE.toBytes32(b.covered);
-        FHE.checkSignatures(handles, abi.encode(covered), decryptionProof);
-
-        if (covered) {
-            b.status = Status.Paying;
-            address[] storage roster = _roster[id];
-            for (uint256 i; i < roster.length; ++i) {
-                FHE.allow(_people[id][roster[i]].share, roster[i]);
-            }
-            emit Covered(id);
-        } else {
-            b.status = Status.Open;
-            b.deadline = uint64(block.timestamp) + b.window;
-            emit NotEnoughYet(id);
+        if (msg.sender != b.organiser) {
+            if (!_people[id][msg.sender].joined) revert NotJoined();
+            if (block.timestamp < b.deadline) revert StillOpen();
         }
+
+        b.status = Status.Paying;
+        _split(id, b, n);
+        // Only the people involved can open the outcome, and only their own share.
+        for (uint256 i; i < n; ++i) {
+            FHE.allow(b.covered, roster[i]);
+            FHE.allow(_people[id][roster[i]].share, roster[i]);
+        }
+        FHE.allowThis(b.covered);
+        FHE.allow(b.covered, b.organiser);
+        FHE.allow(b.covered, b.payee);
+        emit BillSplit(id);
     }
 
     /// @notice Pay the payee, then return what is left of each person's limit. Anyone can call this.
+    /// @dev When the limits did not cover the total, the payment and every share are an encrypted
+    ///      zero, so everyone gets their full limit back.
     /// @param people Who to refund in this call. Refunds are independent, so one person who cannot
     ///      receive never blocks another, and a heavier token can be paid out in smaller batches.
     function payOut(uint256 id, address[] calldata people) external nonReentrant {
@@ -262,7 +245,7 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
 
         if (!b.payeePaid) {
             b.payeePaid = true;
-            _send(b.payee, b.total);
+            _send(b.payee, b.payment);
         }
         for (uint256 i; i < people.length; ++i) {
             Person storage p = _people[id][people[i]];
@@ -274,7 +257,7 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         }
         if (b.returned == _roster[id].length) {
             b.status = Status.Paid;
-            emit BillPaid(id);
+            emit BillSettled(id);
         }
     }
 
@@ -310,9 +293,11 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
             sharers = FHE.add(sharers, FHE.select(full[i], FHE.asEuint8(0), FHE.asEuint8(1)));
         }
         b.covered = FHE.ge(sum, b.total);
+        b.payment = FHE.select(b.covered, b.total, none);
+        FHE.allowThis(b.payment);
 
         // The number of sharers is encrypted, so divide by every possible count and pick one.
-        // When the total is not covered this wraps, but those shares are never used or shown.
+        // When the total is not covered this wraps, but every share is then replaced by zero.
         euint32 rest = FHE.sub(b.total, fixedPart);
         euint32 level = rest;
         euint32 used = rest;
@@ -327,7 +312,7 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         euint8 rank = FHE.asEuint8(0);
         for (uint256 i; i < n; ++i) {
             euint32 cent = FHE.asEuint32(FHE.lt(rank, spare));
-            euint32 share = FHE.select(full[i], limit[i], FHE.add(level, cent));
+            euint32 share = FHE.select(b.covered, FHE.select(full[i], limit[i], FHE.add(level, cent)), none);
             if (i + 1 < n) rank = FHE.add(rank, FHE.select(full[i], FHE.asEuint8(0), FHE.asEuint8(1)));
             _people[id][_roster[id][i]].share = share;
             FHE.allowThis(share);
@@ -371,10 +356,8 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
         address organiser;
         address payee;
         Status status;
-        uint8 checks;
         uint8 returned;
         bool payeePaid;
-        uint32 window;
         uint64 deadline;
         euint32 total;
         ebool covered;
@@ -384,7 +367,7 @@ contract ChipIn is ZamaMultiChainConfig, ReentrancyGuardTransient, EIP712 {
     function getBill(uint256 id) external view returns (BillView memory) {
         Bill storage b = _bills[id];
         return BillView(
-            b.title, b.organiser, b.payee, b.status, b.checks, b.returned, b.payeePaid, b.window, b.deadline, b.total, b.covered, _roster[id]
+            b.title, b.organiser, b.payee, b.status, b.returned, b.payeePaid, b.deadline, b.total, b.covered, _roster[id]
         );
     }
 

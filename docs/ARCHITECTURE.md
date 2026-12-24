@@ -14,9 +14,9 @@
 
 1. `createBill` stores an encrypted total, a fixed payee and the address of a one-time invite key.
 2. `chipIn` checks an EIP-712 signature by the invite key over this bill and this wallet, pulls the limit in cUSDC, and counts it only if the tokens arrived.
-3. `checkBill` computes every share at once and marks one bit for public decryption.
-4. `confirm` takes that bit with Zama's proof. Yes moves to paying and lets each person open their own share. No reopens the bill.
-5. `payOut` pays the payee first, then returns each person's change.
+3. `splitBill` computes every share at once, and whether the limits cover the total. If they do not, `FHE.select` sets the payment and every share to zero. Nothing is decrypted.
+4. It lets each person open their own share, and the people on the bill and the payee open the outcome.
+5. `payOut` sends the encrypted payment to the payee first, then returns each person's limit minus their share. A short bill returns everything and looks the same from outside.
 
 ## A plan
 

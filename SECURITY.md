@@ -6,9 +6,11 @@ Chip In has not had an independent audit. Use test money only.
 
 - Funds leave only to the bill's fixed payee or to the person who locked them.
 - No owner, upgrade, pause or fee.
+- A split either pays the payee the exact total or returns every cent. The contract makes that choice on encrypted numbers, once per bill.
+- Only people on the bill can start a split.
 - The payee is paid before refunds. Each refund is independent, so one blocked account cannot trap the rest.
 - Limits count only the tokens that arrived.
-- The public answer is accepted only with a valid proof from Zama's key network.
+- In Plans and Pots, the public answer is accepted only with a valid proof from Zama's key network.
 - State-changing calls are guarded against reentry.
 - Anyone can unlock an unfinished bill three days after its deadline. This also covers a payee who cannot receive.
 
@@ -18,7 +20,7 @@ Each bill has a one-time invite key. Joining needs a signature from it tied to t
 
 ## What can be inferred
 
-- Each failed check reveals that the limits were too low. Checks are capped at three.
+- Everyone on a bill and the payee can open whether it was covered. Outsiders cannot. A bill splits once, so nobody can narrow a limit down by asking again.
 - Someone paying above an even share knows somebody paid less, not who.
 - If everyone else on a bill colludes, they can work out the remaining share.
 - Wrapping public USDC into cUSDC shows the wrapped amount.
@@ -52,7 +54,7 @@ Places and prices are public. Budgets stay sealed and each opens only to the per
 
 ## When Zama's test network is behind
 
-Reading a private amount needs Zama's network. On 24 December 2026 new values on BNB testnet were not ready to open for over 30 minutes, with the error `readiness_check_timed_out`. Joining, gifts and budgets do not wait for it: the contract itself takes nothing you do not have. Amounts this device entered or opened are remembered by their sealed value, so your own balance shows without waiting. They stay on the device: until the tab closes with a wallet, or in the browser for a Chip In account, whose key is there too. When the exact figure is not certain the page says "At least". Numbers open by themselves when they are ready. A split that is waiting for its answer stays saved on chain. An open bill page finishes it by itself for a Chip In account, and anyone on the bill can continue it. After three days everyone can take their money back.
+Reading a private amount needs Zama's network. On 24 December 2026 new values on BNB testnet were not ready to open for over 30 minutes, with the error `readiness_check_timed_out`. Joining, gifts and budgets do not wait for it: the contract itself takes nothing you do not have. Amounts this device entered or opened are remembered by their sealed value, so your own balance shows without waiting. They stay on the device: until the tab closes with a wallet, or in the browser for a Chip In account, whose key is there too. When the exact figure is not certain the page says "At least". Numbers open by themselves when they are ready. Since 24 December 2026 a bill also settles without waiting: the payment and the refunds are chosen while still encrypted. If the second step is interrupted, an open bill page finishes it by itself for a Chip In account, and anyone can finish it. A plan's decision and a pot's goal still need Zama's answer. Three days after a deadline everyone can take their money back.
 
 ## Website
 
@@ -60,7 +62,7 @@ Reading a private amount needs Zama's network. On 24 December 2026 new values on
 
 ## Checks run
 
-- 32 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
+- 33 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
 - Six people on one bill, inside Zama's per-transaction limits
 - Solhint: no errors. `npm audit`: no known issues in the packages the site ships. The tools used to build and test have open advisories, mostly through `solc` and Hardhat. `solc` stays at 0.8.27 because the contract addresses depend on it
 - Slither on all four contracts. It could not read OpenZeppelin's EIP-712 name and version helpers. Its findings were reviewed and judged false alarms or intended behaviour. The most serious label, reentrancy in `Pots.give`, is blocked by `nonReentrant`. `Plans` holds no money and calls only Zama's own contracts

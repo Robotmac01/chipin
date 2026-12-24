@@ -5,7 +5,7 @@ import type { Bill, Mine } from './types.ts';
 export type Row = Mine & { bill: Bill };
 export const KINDS = [['dinner', 'Food'], ['rent', 'Home'], ['trip', 'Trips'], ['celebration', 'Celebrations']] as const;
 
-const settled = (rows: Row[]) => rows.filter((r) => r.bill.status === 'paid' && r.share !== null && r.total !== null);
+const settled = (rows: Row[]) => rows.filter((r) => r.bill.status === 'paid' && r.covered === true && r.share !== null && r.total !== null);
 const even = (r: Row) => Math.round(r.total! / Math.max(1, r.bill.people.length));
 
 /** The last few months, oldest first. A month with nothing paid stays in the list. */

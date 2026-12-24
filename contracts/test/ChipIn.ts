@@ -52,15 +52,10 @@ async function setup(count = 5, tokenName: 'TestConfidentialUSD' | 'HostileToken
     const e = await encrypt(limit, people[i]);
     return chip.write.chipIn([1n, e.externalEuint32, e.inputProof, sig ?? (await invite(people[i].account.address))], as(people[i]));
   };
-  const answer = async () => {
-    const { covered } = await chip.read.getBill([1n]);
-    return fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: covered });
-  };
-  const confirm = async () => {
-    const r = await answer();
-    await chip.write.confirm([1n, r.clearValue, r.checkSignaturesArgs.decryptionProof]);
-    return r.clearValue;
-  };
+  const split = (by = people[0]) => chip.write.splitBill([1n], as(by));
+  /** Opens the outcome the way a person on the bill would. Nothing on the chain waits for this. */
+  const covered = async (reader = people[0]) =>
+    fhevm.helpers.decryptBool({ ebool: (await chip.read.getBill([1n])).covered, contractAddress: chip.address, userAddress: reader.account.address });
   const balanceOf = async (w: (typeof wallets)[number]) => {
     const h = await token.read.confidentialBalanceOf([w.account.address]);
     if (BigInt(h) === 0n) return 0n;
@@ -73,7 +68,7 @@ async function setup(count = 5, tokenName: 'TestConfidentialUSD' | 'HostileToken
       userAddress: reader.account.address,
     });
   const all = people.map((p) => p.account.address);
-  return { fhevm, viem, networkHelpers, people, payee, outsider, token, chip, as, inviteKey, invite, encrypt, create, chipIn, answer, confirm, balanceOf, mine, all };
+  return { fhevm, viem, networkHelpers, people, payee, outsider, token, chip, as, inviteKey, invite, encrypt, create, chipIn, split, covered, balanceOf, mine, all };
 }
 
 void describe('ChipIn split', () => {
@@ -82,8 +77,8 @@ void describe('ChipIn split', () => {
     const limits = [40, 80, 150, 200, 300];
     await s.create(cents(500));
     for (const [i, l] of limits.entries()) await s.chipIn(i, cents(l));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    assert.equal(await s.confirm(), true);
+    await s.split();
+    assert.equal(await s.covered(), true);
     const shares = [];
     for (let i = 0; i < 5; i++) shares.push(await s.mine(i, 'share'));
     assert.deepEqual(shares, [4000, 8000, 12667, 12667, 12666]);
@@ -91,7 +86,7 @@ void describe('ChipIn split', () => {
     await s.chip.write.payOut([1n, s.all]);
     assert.equal(await s.balanceOf(s.payee), units(500));
     for (let i = 0; i < 5; i++) assert.equal(await s.balanceOf(s.people[i]), units(1000) - BigInt(shares[i]) * 10_000n);
-    assert.equal((await s.chip.read.getBill([1n])).status, 3);
+    assert.equal((await s.chip.read.getBill([1n])).status, 2);
     await assert.rejects(s.chip.write.payOut([1n, s.all]));
   });
 
@@ -112,8 +107,8 @@ void describe('ChipIn split', () => {
       const s = await setup(raw.length);
       await s.create(total);
       for (const [i, l] of raw.entries()) await s.chipIn(i, l);
-      await s.chip.write.checkBill([1n], s.as(s.people[0]));
-      assert.equal(await s.confirm(), true, `${total} from ${raw}`);
+      await s.split();
+      assert.equal(await s.covered(), true, `${total} from ${raw}`);
       const got = [];
       for (let i = 0; i < raw.length; i++) got.push(await s.mine(i, 'share'));
       assert.deepEqual(got, fairSplit(total, raw.map((l) => Math.min(l, total))), `${total} from ${raw}`);
@@ -121,18 +116,52 @@ void describe('ChipIn split', () => {
     }
   });
 
-  void it('reopens when short, and lets people add more', async () => {
+  void it('returns every cent when the limits fall short, and looks the same from outside', async () => {
+    const events = async (limit: number) => {
+      const s = await setup(3);
+      await s.create(cents(300));
+      for (const i of [0, 1, 2]) await s.chipIn(i, cents(limit));
+      await s.split();
+      const client = await s.viem.getPublicClient();
+      const { logs } = await client.getTransactionReceipt({ hash: await s.chip.write.payOut([1n, s.all]) });
+      return { s, topics: logs.filter((l) => l.address === s.chip.address).map((l) => l.topics[0]) };
+    };
+    const short = await events(50), full = await events(100);
+    assert.equal(await short.s.covered(), false);
+    assert.equal(await short.s.balanceOf(short.s.payee), 0n);
+    for (const i of [0, 1, 2]) {
+      assert.equal(await short.s.mine(i, 'share'), 0);
+      assert.equal(await short.s.balanceOf(short.s.people[i]), units(1000));
+    }
+    assert.equal(await full.s.covered(), true);
+    assert.equal(await full.s.balanceOf(full.s.payee), units(300));
+    assert.deepEqual(short.topics, full.topics);
+    assert.equal((await short.s.chip.read.getBill([1n])).status, (await full.s.chip.read.getBill([1n])).status);
+  });
+
+  void it('moves the exact amount in and out on bills just short, just covered and over', async () => {
+    for (const [limits, ok] of [[[3333, 3333, 3333], false], [[3333, 3333, 3334], true], [[0, 0, 9999], false], [[9999, 1, 0], true]] as [number[], boolean][]) {
+      const s = await setup(3);
+      await s.create(10_000);
+      for (const i of [0, 1, 2]) await s.chipIn(i, limits[i]);
+      await s.split();
+      await s.chip.write.payOut([1n, s.all]);
+      assert.equal(await s.covered(), ok, String(limits));
+      let held = await s.balanceOf(s.payee);
+      assert.equal(held, ok ? units(100) : 0n, String(limits));
+      for (const p of s.people) held += await s.balanceOf(p);
+      assert.equal(held, units(3000), 'no money is made or lost');
+    }
+  });
+
+  void it('pays without anyone decrypting anything', async () => {
     const s = await setup(3);
-    await s.create(cents(300));
+    await s.create(cents(90));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    assert.equal(await s.confirm(), false);
-    assert.equal((await s.chip.read.getBill([1n])).status, 0);
-    await s.chipIn(2, cents(150), '0x');
-    assert.equal(await s.mine(2, 'limit'), cents(200));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    assert.equal(await s.confirm(), true);
-    assert.equal(await s.mine(2, 'share'), cents(200));
+    await s.split();
+    await s.chip.write.payOut([1n, s.all], s.as(s.outsider));
+    assert.equal((await s.chip.read.getBill([1n])).status, 2);
+    assert.equal(await s.balanceOf(s.payee), units(90));
   });
 });
 
@@ -154,15 +183,19 @@ void describe('ChipIn security', () => {
     const s = await setup(3);
     await s.create(cents(100));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(60));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await assert.rejects(s.mine(1, 'share'), 'shares stay locked until the bill is covered');
-    await s.confirm();
+    await s.split();
     await assert.rejects(s.mine(1, 'limit', s.people[0]));
     await assert.rejects(s.mine(1, 'share', s.people[0]));
     const { total } = await s.chip.read.getBill([1n]);
     const read = (w: typeof s.outsider) => s.fhevm.helpers.decryptUint32({ euint32: total, contractAddress: s.chip.address, userAddress: w.account.address });
     assert.equal(await read(s.people[2]), cents(100));
     await assert.rejects(read(s.outsider));
+    // The outcome opens for people on the bill and the payee. It is never public.
+    assert.equal(await s.covered(s.people[2]), true);
+    assert.equal(await s.covered(s.payee), true);
+    await assert.rejects(s.covered(s.outsider));
+    const bill = await s.chip.read.getBill([1n]);
+    await assert.rejects(s.fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: bill.covered }));
   });
 
   void it('never counts money that did not arrive', async () => {
@@ -173,35 +206,26 @@ void describe('ChipIn security', () => {
     assert.equal(await s.balanceOf(s.people[0]), units(50));
     await s.chipIn(1, cents(50));
     await s.chipIn(2, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    assert.equal(await s.confirm(), true);
+    await s.split();
+    assert.equal(await s.covered(), true);
     assert.equal(await s.mine(0, 'share'), 0);
   });
 
-  void it('rejects a false claim about the answer', async () => {
-    const s = await setup(3);
-    await s.create(cents(300));
-    for (const i of [0, 1, 2]) await s.chipIn(i, cents(10));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    const r = await s.answer();
-    assert.equal(r.clearValue, false);
-    await assert.rejects(s.chip.write.confirm([1n, true, r.checkSignaturesArgs.decryptionProof]));
-    await assert.rejects(s.chip.write.confirm([1n, false, '0x']));
-  });
-
-  void it('limits checks and stops strangers from using them up', async () => {
+  void it('splits once, and only for people on the bill', async () => {
     const s = await setup(3);
     await s.create(cents(300));
     for (const i of [0, 1]) await s.chipIn(i, cents(10));
-    await assert.rejects(s.chip.write.checkBill([1n], s.as(s.people[0])), 'needs three people');
+    await assert.rejects(s.split(), 'needs three people');
     await s.chipIn(2, cents(10));
-    await assert.rejects(s.chip.write.checkBill([1n], s.as(s.outsider)));
-    for (let k = 0; k < 3; k++) {
-      await s.chip.write.checkBill([1n], s.as(s.people[0]));
-      await s.confirm();
-    }
-    await assert.rejects(s.chip.write.checkBill([1n], s.as(s.people[0])));
-    for (const i of [0, 1, 2]) await s.chip.write.leave([1n], s.as(s.people[i]));
+    await assert.rejects(s.split(s.people[1]), 'only the organiser before the deadline');
+    await assert.rejects(s.chip.write.payOut([1n, s.all]), 'nothing to pay before the split');
+    await s.networkHelpers.time.increase(WINDOW + 1);
+    await assert.rejects(s.split(s.outsider), 'a stranger can never close it');
+    await s.split(s.people[1]);
+    await assert.rejects(s.split());
+    await assert.rejects(s.chipIn(2, cents(10), '0x'));
+    await assert.rejects(s.chip.write.cancel([1n], s.as(s.people[0])));
+    await s.chip.write.payOut([1n, s.all]);
     for (const i of [0, 1, 2]) assert.equal(await s.balanceOf(s.people[i]), units(1000));
   });
 
@@ -212,8 +236,8 @@ void describe('ChipIn security', () => {
     await s.chip.write.leave([1n], s.as(s.people[1]));
     await assert.rejects(s.chip.write.leave([1n], s.as(s.people[1])));
     await s.chipIn(1, cents(70));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await assert.rejects(s.chip.write.leave([1n], s.as(s.people[1])), 'locked while checking');
+    await s.split();
+    await assert.rejects(s.chip.write.leave([1n], s.as(s.people[1])), 'locked while paying');
     await assert.rejects(s.chip.write.cancel([1n], s.as(s.people[1])));
     await assert.rejects(s.chip.write.rescue([1n], s.as(s.outsider)));
     await s.networkHelpers.time.increase(WINDOW + 3 * DAY + 1);
@@ -227,8 +251,7 @@ void describe('ChipIn security', () => {
     const s = await setup(3, 'HostileToken');
     await s.create(cents(90));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await s.confirm();
+    await s.split();
     const token = await s.viem.getContractAt('HostileToken', s.token.address);
     await token.write.setReentry([s.chip.address, encodeFunctionData({ abi: s.chip.abi, functionName: 'payOut', args: [1n, s.all] })]);
     await s.chip.write.payOut([1n, s.all]);
@@ -241,8 +264,7 @@ void describe('ChipIn security', () => {
     const token = await s.viem.getContractAt('HostileToken', s.token.address);
     await s.create(cents(90));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await s.confirm();
+    await s.split();
 
     await token.write.setBlocked([s.all[1], true]);
     await assert.rejects(s.chip.write.payOut([1n, s.all]));
@@ -260,8 +282,7 @@ void describe('ChipIn security', () => {
     const token = await s.viem.getContractAt('HostileToken', s.token.address);
     await s.create(cents(90));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await s.confirm();
+    await s.split();
     await token.write.setBlocked([s.payee.account.address, true]);
     await assert.rejects(s.chip.write.payOut([1n, s.all]));
     await s.networkHelpers.time.increase(WINDOW + 3 * DAY + 1);
@@ -274,8 +295,7 @@ void describe('ChipIn security', () => {
     const s = await setup(3);
     await s.create(cents(90));
     for (const i of [0, 1, 2]) await s.chipIn(i, cents(50));
-    await s.chip.write.checkBill([1n], s.as(s.people[0]));
-    await s.confirm();
+    await s.split();
     await s.chip.write.payOut([1n, []]);
     await s.networkHelpers.time.increase(WINDOW + 3 * DAY + 1);
     await assert.rejects(s.chip.write.rescue([1n]));
@@ -296,8 +316,12 @@ void describe('ChipIn security', () => {
     };
     for (let i = 0; i < 5; i++) await s.chipIn(i, cents(40 + i * 60));
     await check('chip in', await s.chipIn(5, cents(300)));
-    await check('check bill', await s.chip.write.checkBill([1n], s.as(s.people[0])));
-    await s.confirm();
+    await check('split', await s.split());
     await check('pay out', await s.chip.write.payOut([1n, s.all]));
+    const small = await setup(3);
+    await small.create(cents(60));
+    for (const i of [0, 1, 2]) await small.chipIn(i, cents(40));
+    const { gasUsed } = await (await small.viem.getPublicClient()).getTransactionReceipt({ hash: await small.split() });
+    console.log(`split between three: gas ${gasUsed}`);
   });
 });

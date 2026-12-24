@@ -9,7 +9,7 @@ import { CHIPIN as chip, CREATOR, chipInAbi } from '../gen/contract.ts';
 import { getInvite, linkFor, saveInvite } from './invites.ts';
 import { sealer } from './ahead.ts';
 import { type Known, ZERO, after, covers, know, recall } from './known.ts';
-import { needed, soon } from './soon.ts';
+import { soon } from './soon.ts';
 import { MAX_TOTAL } from './money.ts';
 import { keepReceipt } from './receipts.ts';
 import type { Api, Bill, Kit, Status } from './types.ts';
@@ -20,7 +20,7 @@ export const USDC = '0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc';
 export const network = { ...bscTestnet, rpcUrls: { default: { http: [RPC] } } };
 export const reader = createPublicClient({ chain: network, transport: http(RPC) });
 
-const STATUS: Status[] = ['open', 'checking', 'paying', 'paid', 'cancelled'];
+const STATUS: Status[] = ['open', 'paying', 'paid', 'cancelled'];
 const TEST_AMOUNT = 500_000_000n;
 const mockAbi = parseAbi(['function mint(address to, uint256 amount)']);
 const heldAbi = parseAbi(['function confidentialBalanceOf(address account) view returns (bytes32)']);
@@ -146,7 +146,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
     const joined = people.some((p) => p.you), invited = getInvite(scope, id) !== null;
     if (invited && !joined && STATUS[b.status] === 'open') void prepare();
     return {
-      id, title: b.title, payee: b.payee, youOrganise: isAddressEqual(b.organiser, me), status: STATUS[b.status], checks: b.checks,
+      id, title: b.title, payee: b.payee, youOrganise: isAddressEqual(b.organiser, me), status: STATUS[b.status],
       deadline: Number(b.deadline), people, joined, invited,
     };
   }
@@ -165,9 +165,10 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       const [b, p] = await Promise.all([readBill(id), readPerson(id)]);
       const canSeeTotal = p.joined || isAddressEqual(b.organiser, me);
       const canSeeShare = p.joined && (STATUS[b.status] === 'paying' || STATUS[b.status] === 'paid');
-      const wanted = [canSeeTotal && b.total, p.joined && p.limit, canSeeShare && p.share].filter((h): h is Hex => Boolean(h) && h !== ZERO);
+      const canSeeEnd = canSeeTotal && (STATUS[b.status] === 'paying' || STATUS[b.status] === 'paid');
+      const wanted = [canSeeTotal && b.total, p.joined && p.limit, canSeeShare && p.share, canSeeEnd && b.covered].filter((h): h is Hex => Boolean(h) && h !== ZERO);
       const values = await open(wanted, chip), read = (h: Hex) => values[h] ?? 0;
-      return { total: canSeeTotal ? read(b.total) : null, limit: p.joined ? read(p.limit) : 0, share: canSeeShare ? read(p.share) : null };
+      return { total: canSeeTotal ? read(b.total) : null, limit: p.joined ? read(p.limit) : 0, share: canSeeShare ? read(p.share) : null, covered: canSeeEnd ? read(b.covered) === 1 : null };
     },
     balance,
     known: async (): Promise<Known | undefined> => recall(await held()),
@@ -246,29 +247,19 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
       const [before, p] = await Promise.all([held(), readPerson(id)]), back = recall(p.limit), { blockNumber } = await send('leave', [BigInt(id)]);
       if (back && !back.least) await moved(before, back.cents, blockNumber);
     },
-    async answered(id) { const b = await readBill(id); if (STATUS[b.status] === 'checking') await sdk.decryption.decryptPublicValues([b.covered]); return true; },
     async cancel(id) { await send('cancel', [BigInt(id)]); },
     async rescue(id) { await send('rescue', [BigInt(id)]); },
     async split(id, onStep) {
       let b = await readBill(id);
       if (STATUS[b.status] === 'open') {
         onStep('Working out the split');
-        await send('checkBill', [BigInt(id)]);
-        b = await readBill(id);
-      }
-      if (STATUS[b.status] === 'checking') {
-        onStep('Checking the answer');
-        const { clearValues, decryptionProof } = await needed(sdk.decryption.decryptPublicValues([b.covered]));
-        const covered = Boolean(clearValues[b.covered]);
-        await send('confirm', [BigInt(id), covered, decryptionProof]);
-        if (!covered) return false;
+        await send('splitBill', [BigInt(id)]);
         b = await readBill(id);
       }
       if (STATUS[b.status] === 'paying') {
-        onStep('Paying the bill');
+        onStep('Settling the bill');
         await send('payOut', [BigInt(id), b.people]);
       }
-      return true;
     },
     inviteLink(id) { const secret = getInvite(scope, id); return secret && linkFor(id, secret); },
     subscribe(l) { listeners.add(l); return () => listeners.delete(l); },
@@ -286,7 +277,8 @@ const REASONS: Record<string, string> = {
   TooFewPeople: 'It needs at least three people, so nobody can be singled out.',
   StillOpen: 'Only the organiser can do this before the deadline.',
   DeadlinePassed: 'The deadline has passed.',
-  NoChecksLeft: 'All three tries are used. You can take your money back.',
+  NoChecksLeft: 'All three tries are used. You can take your gift back.',
+  NotJoined: 'Only people on this bill can do that.',
   TooEarly: 'Money can be unlocked three days after the deadline.',
   NotOrganiser: 'Only the organiser can do this.',
   WrongStatus: 'This has moved on. Refresh to see where it is.',

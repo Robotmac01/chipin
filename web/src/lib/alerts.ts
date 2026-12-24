@@ -1,17 +1,18 @@
-import { type Bill, MAX_CHECKS, MIN_PEOPLE } from './types.ts';
+import { CHIPIN } from '../gen/contract.ts';
+import { type Bill, MIN_PEOPLE } from './types.ts';
 
 /** Alerts name the bill and never an amount, because other people can read a lock screen. */
 export interface Alert { key: string; bill: number; title: string; text: string; at: number; read: boolean; /** The person it is about. */ who?: string; /** The page it opens, when that is not a bill. */ to?: string; kind?: 'tx' | 'in' }
 export interface Change { text: string; who?: string }
-interface Seen { status: Bill['status']; people: string[]; checks: number; closing: boolean; late: boolean }
-interface Saved { seen: Record<string, Seen>; items: Alert[]; groups?: Record<string, { status: string; people: string[] }> }
+interface Seen { status: Bill['status']; people: string[]; closing: boolean; late: boolean }
+interface Saved { /** Which bills contract the numbers belong to. A new one starts counting from one again. */ of?: string; seen: Record<string, Seen>; items: Alert[]; groups?: Record<string, { status: string; people: string[] }> }
 
 const DAY = 86400;
 const KEEP = 80;
 const finished = (b: Bill) => b.status === 'paid' || b.status === 'cancelled';
 
 export function look(b: Bill, now: number): Seen {
-  return { status: b.status, people: b.people.filter((p) => !p.you).map((p) => p.address.toLowerCase()), checks: b.checks, closing: b.deadline - now < DAY / 4, late: now >= b.deadline };
+  return { status: b.status, people: b.people.filter((p) => !p.you).map((p) => p.address.toLowerCase()), closing: b.deadline - now < DAY / 4, late: now >= b.deadline };
 }
 
 /** What changed on one bill since you last looked. Your own joining is not news. */
@@ -19,7 +20,7 @@ export function changes(was: Seen, b: Bill, now: number): Change[] {
   const is = look(b, now);
   const out: Change[] = [], add = (text: string) => out.push({ text });
   if (is.status !== was.status) {
-    if (is.status === 'paid') return [{ text: b.joined ? 'Paid in full. See your share.' : 'Paid in full.' }];
+    if (is.status === 'paid') return [{ text: b.joined ? 'Settled. See how it ended.' : 'Settled.' }];
     if (is.status === 'cancelled') return [{ text: b.joined ? 'Cancelled. Take your money back.' : 'Cancelled. Nothing was paid.' }];
     if (was.status === 'open') add('The split has started.');
   }
@@ -29,8 +30,6 @@ export function changes(was: Seen, b: Bill, now: number): Change[] {
   for (const who of joined) out.push({ text: 'joined', who });
   for (const who of left) out.push({ text: 'left', who });
   if (is.status !== 'open') return out;
-  // A try that has just ended without covering the bill puts it back to open.
-  if (was.status === 'checking' || is.checks > was.checks) add(is.checks >= MAX_CHECKS ? 'Not covered after three tries. Take your money back.' : 'Not covered yet. Anyone can add more.');
   const ready = b.people.length >= MIN_PEOPLE;
   if (ready && joined.length && b.people.length - joined.length < MIN_PEOPLE && b.youOrganise) add('Ready to split.');
   if (is.late && !was.late) add(ready ? 'Time is up. Anyone can split it now.' : 'Time is up. Too few people joined.');
@@ -42,9 +41,9 @@ const place = (account: string) => `chipin-alerts-${account.toLowerCase()}`;
 export function load(account: string): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(place(account)) ?? 'null') as Saved | null;
-    if (s && typeof s.seen === 'object' && Array.isArray(s.items)) return s;
+    if (s && typeof s.seen === 'object' && Array.isArray(s.items)) return s.of === CHIPIN ? s : { of: CHIPIN, seen: {}, items: s.items.filter((i) => !i.bill || i.to), groups: s.groups };
   } catch { /* Storage blocked or damaged. Start clean. */ }
-  return { seen: {}, items: [] };
+  return { of: CHIPIN, seen: {}, items: [] };
 }
 const save = (account: string, s: Saved) => { try { localStorage.setItem(place(account), JSON.stringify(s)); } catch { /* Storage blocked. */ } };
 

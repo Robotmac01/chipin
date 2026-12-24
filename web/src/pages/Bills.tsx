@@ -2,24 +2,23 @@ import { useState } from 'react';
 import { useBills, useNow } from '../lib/bills.ts';
 import { nameOf, setDraft } from '../lib/book.ts';
 import { timeLeft } from '../lib/look.ts';
-import { type Bill, MAX_CHECKS, MAX_PEOPLE, MIN_PEOPLE } from '../lib/types.ts';
+import { type Bill, MAX_PEOPLE, MIN_PEOPLE } from '../lib/types.ts';
 import { FaceRow, useTable } from '../ui/Face.tsx';
 import { Icon, Panel } from '../ui/Shell.tsx';
 import './board.css';
 
 /** What a bill is waiting for, whether that is you, and what the button should say. */
 export function next(b: Bill): [string, boolean, string] {
-  if (b.status === 'paid') return ['Paid in full', false, 'Open'];
+  if (b.status === 'paid') return ['Settled', false, 'Open'];
   if (b.status === 'cancelled') return b.joined ? ['Cancelled. Your money is waiting.', true, 'Take it back'] : ['Cancelled', false, 'Open'];
-  if (b.status !== 'open') return ['The split did not finish', true, 'Continue'];
+  if (b.status !== 'open') return ['One step left to settle', true, 'Continue'];
   if (!b.joined) return [b.youOrganise ? 'You have not set your limit' : 'You are invited', true, 'Set my limit'];
-  if (b.checks >= MAX_CHECKS) return ['Not covered. Your money is waiting.', true, 'Take it back'];
   const need = MIN_PEOPLE - b.people.length;
   if (need > 0) return [`${need} more ${need === 1 ? 'person' : 'people'} needed`, b.youOrganise, b.youOrganise ? 'Invite friends' : 'Open'];
   return b.youOrganise ? ['Ready to split', true, 'Split it'] : ['Waiting for the organiser', false, 'Open'];
 }
 /** Sooner deadlines first, but finishing or refunding comes before anything else. */
-const urgency = (b: Bill) => (b.status === 'open' && b.checks < MAX_CHECKS ? b.deadline : 0);
+const urgency = (b: Bill) => (b.status === 'open' ? b.deadline : 0);
 export const isOver = (b: Bill) => b.status === 'paid' || (b.status === 'cancelled' && !b.joined);
 export const needsYou = (bills: Bill[]) => bills.filter((b) => !isOver(b) && next(b)[1]).sort((a, b) => urgency(a) - urgency(b));
 

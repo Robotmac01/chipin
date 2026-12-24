@@ -28,6 +28,7 @@ export async function readPublic(id: number): Promise<Public> {
   const persons = await Promise.all(b.people.map((who) => reader.readContract({ address: CHIPIN, abi: chipInAbi, functionName: 'getPerson', args: [BigInt(id), who] })));
   const found: { what: string; owner?: Address; handle: Hex }[] = [
     { what: 'Total', handle: b.total },
+    { what: 'Outcome', handle: b.covered },
     ...persons.flatMap((p, i) => [{ what: `Limit ${i + 1}`, owner: b.people[i], handle: p.limit }, { what: `Share ${i + 1}`, owner: b.people[i], handle: p.share }]),
   ].filter((x) => x.handle !== none);
   const people = [...new Set([b.organiser, ...b.people])];

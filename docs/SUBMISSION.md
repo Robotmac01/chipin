@@ -5,7 +5,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Asked for | Where |
 | --- | --- |
 | Confidentiality essential to the use case | README, "The problem" and "How Zama is used" |
-| Working BSC testnet deployment | ChipIn `0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE`, Plans `0xd53E4b2a35789D259f95340f234b9b7a87c8Fbd8`, Pots `0xc35Da1712969985c99ea31C8F62C5b490284E4Ab`, Faces `0x9827114f9C92546BE94Fcec8EA706f30C3B50CF0` |
+| Working BSC testnet deployment | ChipIn `0xaE8E93802494d64A9816DDE30129C758df674127`, Plans `0xd53E4b2a35789D259f95340f234b9b7a87c8Fbd8`, Pots `0xc35Da1712969985c99ea31C8F62C5b490284E4Ab`, Faces `0x67aaF6985EdDE6b9997A0B9418611c4370671869` |
 | Live web app | https://chipin.mobin-api.workers.dev |
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
@@ -16,10 +16,10 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Judged on | Our answer |
 | --- | --- |
 | Use case | Friends on different incomes share costs every week |
-| Confidentiality design | One public bit per bill. Access list checked in public on the proof page |
+| Confidentiality design | Nothing about a bill is decrypted in public, not even whether it was covered. Access list checked in public on the proof page |
 | Functionality | Plans, bills, pots, private photos, transfers, requests, records |
 | User experience | Plain words, works on phones, invite by link or QR |
-| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 32 contract tests. An audit comes first |
+| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 33 contract tests. An audit comes first |
 
 ## Before submitting
 

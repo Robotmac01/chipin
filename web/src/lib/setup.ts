@@ -18,6 +18,8 @@ const isOn = async () => Boolean(await reader.getCode({ address: CHIPIN }).catch
 export async function switchOn(onStep: (text: string) => void, id?: string) {
   const { wallet, me } = await openWallet(onStep, id);
   if (await isOn()) return;
+  // An account made here has no test BNB of its own, and its first request to the fee wallet is enough for this.
+  if (id === 'pass') await (await import('./sign.ts')).cover(me);
   onStep('Checking your test BNB');
   const [balance, price] = await Promise.all([reader.getBalance({ address: me }), reader.getGasPrice()]);
   if (balance === 0n) throw new Error('This wallet has no test BNB yet. Choose Get test BNB, then try again.');

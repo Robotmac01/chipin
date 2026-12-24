@@ -2,6 +2,8 @@
 
 2 minutes 17 seconds, 1080p, narrated and captioned. App screens are captures from the live site. The split is an animation of the contract's steps and is labelled so on screen. The voice is AI generated. The photos are stock, and the people in them are not users.
 
+The video was made before the current bills contract. At 01:13 it says one word is made public. Now that word stays private too.
+
 | Time | On screen | Said |
 | --- | --- | --- |
 | 00:00 | Friends at a dinner table | Someone at this table just got paid. Someone is still waiting. And the bill just arrived. |

@@ -13,7 +13,7 @@ Split the bill by what each person can afford. Everyone sets a secret limit, the
 | --- | --- |
 | Read any bill as a stranger, no wallet needed | https://chipin.mobin-api.workers.dev/#proof |
 | Run real encryption against the contract, free | https://chipin.mobin-api.workers.dev/#check |
-| Contract | [`0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE`](https://testnet.bscscan.com/address/0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE) |
+| Contract | [`0xaE8E93802494d64A9816DDE30129C758df674127`](https://testnet.bscscan.com/address/0xaE8E93802494d64A9816DDE30129C758df674127) |
 
 The proof page asks Zama's access list, live, who may open each stored number.
 
@@ -28,7 +28,7 @@ The proof page asks Zama's access list, live, who may open each stored number.
 1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
 2. Open [the app](https://chipin.mobin-api.workers.dev/#app) and type a name. It makes a test account, covers the network fee and adds $500 in test dollars. No wallet needed, or use your own.
 3. Start a bill and open its link in two more browsers or private windows. Type a name in each and set a limit.
-4. Split it. The payee gets the exact total and each person gets their change. If Zama's test network is behind, the page says Almost done and any person on the bill can press Continue later.
+4. Split it. The payee gets the exact total and each person gets their change, or everyone gets everything back. Neither waits for a decryption. Reading an amount does, so it can take longer when Zama's test network is behind.
 5. Open the proof page again. The limits and shares are still closed.
 
 ## The problem
@@ -59,8 +59,8 @@ In Chip In nobody enters a share. Each person enters only their own limit, and t
 Encryption is the product here, not an addition to it.
 
 - **The split runs on encrypted numbers.** `_split` in `ChipIn.sol` finds the level where the sum of `min(limit, level)` equals the total, exact to the cent, for up to six people in one transaction.
-- **One bit becomes public:** covered or not. The contract accepts it only with Zama's proof (`FHE.checkSignatures`).
-- **Plans compare budgets nobody can read.** The contract takes the lowest budget with `FHE.min`, counts the prices it covers with `FHE.ge`, and makes that one count public. A plan can be asked once, so nobody can narrow a budget down by repeating it.
+- **A bill settles without decrypting anything.** Whether the limits cover it stays an encrypted `ebool`. `FHE.select` turns it into the payment and each refund, and both move as cUSDC. A bill that fell short looks the same from outside as one that was paid. Only the people on it and the payee can open the outcome.
+- **Plans compare budgets nobody can read.** The contract takes the lowest budget with `FHE.min`, counts the prices it covers with `FHE.ge`, and makes that one count public. The contract accepts it only with Zama's proof (`FHE.checkSignatures`). A plan can be asked once, so nobody can narrow a budget down by repeating it.
 - **Pots add up gifts nobody can read.** With a goal, the only public answer is yes or no.
 - **Faces use Zama as a key safe.** A photo is sealed with a random AES key on the device. The key is stored as `euint128`, and the access list decides who may open it. No server is involved.
 - **Money is cUSDC (ERC-7984),** so balances and transfers are encrypted too.
@@ -78,7 +78,7 @@ flowchart LR
   end
   B --> C[ChipIn, Pots, Faces on BNB testnet]
   C <--> D[cUSDC, ERC-7984]
-  C -->|covered? yes or no| E[Zama key network]
+  C -->|plan result, pot goal| E[Zama key network]
   E -->|signed answer| C
   E -->|only your own numbers| A
 ```
@@ -109,7 +109,7 @@ cd ../web && npm ci && npm test && npm run dev
 
 ## Tests
 
-32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 50 site tests cover the split rule, records, balances known without Zama, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
+33 contract tests: random splits against the plain rule, short bills that return every cent, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 51 site tests cover the split rule, records, balances known without Zama, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
 
 ## Layout
 

@@ -3,7 +3,7 @@ import { CHIPIN } from '../gen/contract.ts';
 import { getInvite, linkFor } from '../lib/invites.ts';
 import { feesCovered, readPass } from '../lib/pass.ts';
 import { useStore } from '../lib/store.tsx';
-import { NETWORK, useWallets } from '../lib/wallet.ts';
+import { NETWORK, remember, useWallets } from '../lib/wallet.ts';
 import { Backdrop, Button, CopyReport, Tick } from '../ui/Bits.tsx';
 import '../ui/helpers.css';
 
@@ -34,7 +34,7 @@ export function Welcome({ bill }: { bill?: number }) {
   const [choosing, setChoosing] = useState(false);
   // Without a wallet you can still start, as long as Chip In can cover the network fee.
   const [covered, setCovered] = useState<boolean>(), [own, setOwn] = useState(false), [name, setName] = useState(''), [asked, setAsked] = useState(false);
-  const pass = readPass(), easy = site === 'on' && !own && (Boolean(pass) || covered !== false);
+  const pass = readPass(), easy = (site === 'on' || site === 'off') && !own && (Boolean(pass) || covered !== false);
   useEffect(() => { if (!pass) void feesCovered().then(setCovered); }, []);
   useEffect(() => {
     if (site === 'off') void import('../lib/setup.ts').then((s) => s.rehearse()).then(setReady, () => setReady({ app: false, money: false }));
@@ -53,6 +53,19 @@ export function Welcome({ bill }: { bill?: number }) {
     if (!off) return void connect(id);
     void run('switch', async (onStep) => { await (await import('../lib/setup.ts')).switchOn(onStep, id); await check(); });
   };
+  /** A new contract is put on the network by its first user. Someone without a wallet can be that person too. */
+  const open = async () => {
+    const known = Boolean(pass);
+    const done = await run('switch', async (onStep) => {
+      const { current, makePass } = await import('../lib/sign.ts');
+      if (!current()) makePass(name);
+      remember('pass');
+      await (await import('../lib/setup.ts')).switchOn(onStep, 'pass');
+      await check();
+      return true;
+    });
+    if (done) await (known ? connect('pass') : begin(name));
+  };
   const networkTrouble = error.includes('did not change network');
 
   function actions() {
@@ -63,7 +76,7 @@ export function Welcome({ bill }: { bill?: number }) {
       </div>
     );
     if (easy) return (
-      <form className="join" noValidate onSubmit={(e) => { e.preventDefault(); if (pass) void connect('pass'); else if (name.trim()) void begin(name); else setAsked(true); }}>
+      <form className="join" noValidate onSubmit={(e) => { e.preventDefault(); if (off && (pass || name.trim())) void open(); else if (pass) void connect('pass'); else if (name.trim()) void begin(name); else setAsked(true); }}>
         {!pass && <input aria-label="Your name" placeholder="Your name" value={name} maxLength={24} autoComplete="given-name" onChange={(e) => { setName(e.target.value); setAsked(false); }} aria-invalid={asked} />}
         <button className="btn btn-light">{pass ? `Continue as ${pass.name || 'you'}` : 'Continue'}</button>
         {asked && <small className="problem" role="alert">Type the name your friends know.</small>}
@@ -94,9 +107,9 @@ export function Welcome({ bill }: { bill?: number }) {
         <div><h1>We cannot reach the network</h1><p className="lead">Your money is not affected.</p><Button kind="light" onClick={check}>Try again</Button></div>
       ) : (
         <div>
-          <h1>{off ? 'One last step before Chip In opens' : secret ? 'You are invited to a bill' : 'Welcome to Chip In'}</h1>
-          <p className="lead">{off ? 'Someone needs to switch it on once. It costs a little test BNB and gives them no special control.' : easy ? (pass ? 'Your account is on this phone.' : secret ? 'Type your name to set your secret limit. No wallet needed.' : 'Type your name to start. No wallet needed.') : secret ? 'Connect your wallet to set your limit.' : 'Connect your wallet to start or join a bill.'}</p>
-          {off
+          <h1>{off && !easy ? 'One last step before Chip In opens' : secret ? 'You are invited to a bill' : 'Welcome to Chip In'}</h1>
+          <p className="lead">{off && !easy ? 'Someone needs to switch it on once. It costs a little test BNB and gives them no special control.' : easy ? (pass ? 'Your account is on this phone.' : secret ? 'Type your name to set your secret limit. No wallet needed.' : 'Type your name to start. No wallet needed.') : secret ? 'Connect your wallet to set your limit.' : 'Connect your wallet to start or join a bill.'}</p>
+          {off && !easy
             ? !busy && !error && <p role="status"><b>{!ready ? 'Checking the network' : ready.app && ready.money ? 'Ready to switch on' : ready.app ? 'Ready, but test money is unavailable' : 'The network is busy. Try again soon.'}</b></p>
             : easy ? <ul className="ticks"><li><Tick />Free test dollars to split</li><li><Tick />We cover the network fee</li><li><Tick />Nobody sees your limit, including us</li></ul>
             : <ul className="ticks"><li><Tick />Connecting never moves money</li><li><Tick />You approve every payment</li><li><Tick />We never ask for your recovery phrase</li></ul>}

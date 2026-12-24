@@ -5,7 +5,7 @@ import type { Bill } from './types.ts';
 
 const NOW = 1_000_000;
 const bill = (friends: number, more: Partial<Bill> = {}): Bill => ({
-  id: 1, title: 'Dinner', youOrganise: true, payee: '0x7', status: 'open', checks: 0, deadline: NOW + 86400, joined: true, invited: true,
+  id: 1, title: 'Dinner', youOrganise: true, payee: '0x7', status: 'open', deadline: NOW + 86400, joined: true, invited: true,
   people: [{ address: '0xme', name: 'You', you: true }, ...Array.from({ length: friends }, (_, i) => ({ address: `0xf${i}`, name: '', you: false }))], ...more,
 });
 const names = (a: string) => (a === '0xf0' ? 'Amaka' : '');
@@ -20,10 +20,9 @@ test('friends join by name, and the organiser hears when it is ready', () => {
   assert.deepEqual(diff(bill(1), bill(0)), ['Amaka left']);
 });
 test('results', () => {
-  assert.deepEqual(diff(bill(2), bill(2, { status: 'paid' })), ['Paid in full. See your share.']);
+  assert.deepEqual(diff(bill(2), bill(2, { status: 'paid' })), ['Settled. See how it ended.']);
   assert.deepEqual(diff(bill(2), bill(2, { status: 'cancelled' })), ['Cancelled. Take your money back.']);
-  assert.deepEqual(diff(bill(2, { status: 'checking', checks: 1 }), bill(2, { checks: 1 })), ['Not covered yet. Anyone can add more.']);
-  assert.deepEqual(diff(bill(2, { checks: 2 }), bill(2, { checks: 3 })), ['Not covered after three tries. Take your money back.']);
+  assert.deepEqual(diff(bill(2), bill(2, { status: 'paying' })), ['The split has started.']);
 });
 test('deadlines are announced once', () => {
   assert.deepEqual(diff(bill(2), bill(2), NOW + 86400 - 3600), ['Closes soon.']);
@@ -31,5 +30,5 @@ test('deadlines are announced once', () => {
   assert.deepEqual(changes(look(bill(2), NOW + 86400), bill(2), NOW + 90000), []);
 });
 test('no alert carries an amount', () => {
-  for (const s of ['open', 'checking', 'paying', 'paid', 'cancelled'] as const) for (const t of diff(bill(1), bill(3, { status: s, checks: 1 }))) assert.ok(!/\$/.test(t));
+  for (const s of ['open', 'paying', 'paid', 'cancelled'] as const) for (const t of diff(bill(1), bill(3, { status: s }))) assert.ok(!/\$/.test(t));
 });

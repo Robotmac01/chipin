@@ -10,10 +10,8 @@ interface IChipIn {
         address organiser;
         address payee;
         uint8 status;
-        uint8 checks;
         uint8 returned;
         bool payeePaid;
-        uint32 window;
         uint64 deadline;
         bytes32 total;
         bytes32 covered;
