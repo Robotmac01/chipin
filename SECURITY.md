@@ -69,4 +69,4 @@ Reading a private amount needs Zama's network. On 24 December 2026 new values on
 
 ## Not checked yet
 
-The last steps on BNB Smart Chain testnet: the payout after a split, a plan decision, a pot payout, and a private transfer. Creating, joining, sealing, naming and [working out a split](https://testnet.bscscan.com/tx/0xc7dd7b4feece90d46ad81c79d1228eae7b1035e3755cf656a41ee8b26ce9b1f4) have been run on the live site.
+On BNB Smart Chain testnet: a plan decision, a pot payout and a private transfer. Creating, joining, sealing, naming, [splitting](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [settling a bill](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77) have been run on the live site. A bill that falls short has been run in tests only.
