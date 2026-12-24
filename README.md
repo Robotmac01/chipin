@@ -15,6 +15,8 @@ Split the bill by what each person can afford. Everyone sets a secret limit, the
 
 The proof page asks Zama's access list, live, who may open each stored number.
 
+[Bill 2](https://chipin.mobin-api.workers.dev/#proof-2) was made on the live site by three test accounts without a wallet: [created](https://testnet.bscscan.com/tx/0x00e02c55863747aaa136424d41a785c3d2256a476e1d1a4947e686c87c2efc78), then one sealed limit each, [first](https://testnet.bscscan.com/tx/0xc68d36c28d64dfa3b5fb90437f5cbbb84561a83af5660732c215a79b6557ff6f), [second](https://testnet.bscscan.com/tx/0x7a68d9eec14b39b433ab76f11f45720fbc6205653ef81c9c2c312150c55c2dbd) and [third](https://testnet.bscscan.com/tx/0x738dac0402f5ea5b80ce5de920447b8d10651e151ddf30f6448a25447ff95f61). [A plan](https://testnet.bscscan.com/tx/0x6c28a683c1182a4d1258bfddacba962764038e355cdcbb8f7fd9c521c5341126) and [a pot](https://testnet.bscscan.com/tx/0x358e2f4e5d9a16a5d06bf23dc672d6dfdb022d0b7a63c006c500ab0737947b73) followed.
+
 ## For judges: five steps
 
 1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
@@ -82,9 +84,9 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | | State |
 | --- | --- |
 | Bills contract | Live on BNB testnet |
-| Plans, Pots and Faces contracts | Tested locally. Each goes live at its fixed address when the first person uses it. The proof page shows the current state |
-| Full bill with three real wallets | Not run yet |
-| Plans, pots, photos and private sending with real wallets | Not run yet |
+| Plans, Pots and Faces contracts | Live on BNB testnet since 24 December 2026, each put there by its first user |
+| Joining, sealing limits, budgets, gifts and names | Run on the live site by three test accounts |
+| Final split and payout, plan decision and pot payout on testnet | Not finished yet. They wait for Zama's test network, see [SECURITY.md](SECURITY.md) |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).
@@ -100,7 +102,7 @@ cd ../web && npm install && npm test && npm run dev
 
 ## Tests
 
-32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 35 site tests cover the split rule, records, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
+32 contract tests: random splits against the plain rule, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 46 site tests cover the split rule, records, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
 
 ## Layout
 

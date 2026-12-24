@@ -34,7 +34,7 @@ export function Welcome({ bill }: { bill?: number }) {
   const [choosing, setChoosing] = useState(false);
   // Without a wallet you can still start, as long as Chip In can cover the network fee.
   const [covered, setCovered] = useState<boolean>(), [own, setOwn] = useState(false), [name, setName] = useState(''), [asked, setAsked] = useState(false);
-  const pass = readPass(), easy = site === 'on' && !own && (Boolean(pass) || covered);
+  const pass = readPass(), easy = site === 'on' && !own && (Boolean(pass) || covered !== false);
   useEffect(() => { if (!pass) void feesCovered().then(setCovered); }, []);
   useEffect(() => {
     if (site === 'off') void import('../lib/setup.ts').then((s) => s.rehearse()).then(setReady, () => setReady({ app: false, money: false }));

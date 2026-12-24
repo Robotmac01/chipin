@@ -5,7 +5,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Asked for | Where |
 | --- | --- |
 | Confidentiality essential to the use case | README, "The problem" and "How Zama is used" |
-| Working BSC testnet deployment | `0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE` |
+| Working BSC testnet deployment | ChipIn `0xf4F9E655128fF0cC7D0F5E799b8fAf04b2A4f9bE`, Plans `0xd53E4b2a35789D259f95340f234b9b7a87c8Fbd8`, Pots `0xc35Da1712969985c99ea31C8F62C5b490284E4Ab`, Faces `0x9827114f9C92546BE94Fcec8EA706f30C3B50CF0` |
 | Live web app | https://chipin.mobin-api.workers.dev |
 | Contract and frontend code | `contracts/`, `web/` |
 | Documentation | README, `docs/`, `SECURITY.md` |
@@ -23,7 +23,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 ## Before submitting
 
 - [ ] Run one full bill with three wallets and add its transaction links here
-- [ ] Create a plan, save a photo and start a pot, so all contracts are live
+- [x] Create a plan, save a face and start a pot, so all contracts are live
 - [ ] Record the video and add the link to the README
 - [ ] Publish the X post
 - [ ] Make this repository public

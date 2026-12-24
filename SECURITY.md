@@ -50,6 +50,10 @@ Places and prices are public. Budgets stay sealed and each opens only to the per
 - Visitors are counted by a daily hash of their IP address. Only the latest day is kept.
 - Accounts it pays for can be linked to it on the public chain. That shows someone joined this way, not what they paid.
 
+## When Zama's test network is behind
+
+Reading a private amount needs Zama's network. On 24 December 2026 new values on BNB testnet were not ready to open for over 30 minutes, with the error `readiness_check_timed_out`. Joining, gifts and budgets do not wait for it: the contract itself takes nothing you do not have. Numbers open by themselves when they are ready. A split that is waiting for its answer stays saved on chain, and anyone on the bill can continue it. After three days everyone can take their money back.
+
 ## Website
 
 `web/vercel.json` sets a strict content security policy, HSTS, framing denial and no referrer. No analytics, cookies or third-party scripts. Bill names are always shown as text.
@@ -63,4 +67,4 @@ Places and prices are public. Budgets stay sealed and each opens only to the per
 
 ## Not checked yet
 
-A full bill, a plan, a pot, a private transfer and a photo on BNB Smart Chain testnet with real wallets and Zama's live relayer.
+The last steps on BNB Smart Chain testnet: a split and payout, a plan decision, a pot payout, and a private transfer. Creating, joining, sealing and naming have been run on the live site.
