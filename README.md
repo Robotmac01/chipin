@@ -23,6 +23,8 @@ The proof page asks Zama's access list, live, who may open each stored number.
 
 A plan for three people was also decided: [created](https://testnet.bscscan.com/tx/0x142d95f221cff035193c81c25a92e0de1217699e7cd1bc4a64d9d13aebe61591), then [compared while sealed](https://testnet.bscscan.com/tx/0xe39b91ad0810065549bdbbbd39b701a1bda21ad0844d5a0a514fcd4d73076dd5) and [confirmed with Zama's proof](https://testnet.bscscan.com/tx/0xe55dfcaee6a3fc11de8921e5b213d3768a9e4014e985f036ab1a18eaa2f69491). The budgets were $50, $25 and $40. All that became public about them is the answer: the $20 place suits everyone.
 
+A 10 minute pot with a $30 goal took three secret gifts: [opened](https://testnet.bscscan.com/tx/0x6b9033f34e319fa127f3406a73ba7eeae6e0cca9f88cdc768bb10dbbee3a94bc), [checked while sealed](https://testnet.bscscan.com/tx/0x8ceb2b3353b1cf60ccc3a4750e4755da916f34318af8ae56790f307ad4607075), [confirmed with Zama's proof](https://testnet.bscscan.com/tx/0x397fd93bcefd3a4a0e0a656fe503a6834936f67a9ea97b0abe489d9ae2e31163) and [paid out](https://testnet.bscscan.com/tx/0xd6f86d42c9f7a25f307d1a00638fa1a673e5129a41de8f9e629cd3d887cc5247). All that became public about the gifts is that the goal was reached.
+
 | ![A bill, started](docs/images/start.jpg) | ![A bill with three sealed limits](docs/images/bill.jpg) | ![A plan, decided](docs/images/plan.jpg) |
 | --- | --- | --- |
 | A bill, started | Three limits, sealed | A plan, decided |
@@ -99,7 +101,9 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | A whole bill: split and payout, with nothing decrypted | [Split](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [settled](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77) on testnet, 24 December 2026 |
 | Opening your own numbers | Works on the live site since 25 December 2026 |
 | A whole plan | [Compared](https://testnet.bscscan.com/tx/0xe39b91ad0810065549bdbbbd39b701a1bda21ad0844d5a0a514fcd4d73076dd5) and [confirmed](https://testnet.bscscan.com/tx/0xe55dfcaee6a3fc11de8921e5b213d3768a9e4014e985f036ab1a18eaa2f69491) on testnet, 25 December 2026 |
-| A pot's goal check and payout | A real pot is open and closes on 26 December 2026. Until then this has run in tests only |
+| A whole pot | [Checked](https://testnet.bscscan.com/tx/0x8ceb2b3353b1cf60ccc3a4750e4755da916f34318af8ae56790f307ad4607075), [confirmed](https://testnet.bscscan.com/tx/0x397fd93bcefd3a4a0e0a656fe503a6834936f67a9ea97b0abe489d9ae2e31163) and [paid out](https://testnet.bscscan.com/tx/0xd6f86d42c9f7a25f307d1a00638fa1a673e5129a41de8f9e629cd3d887cc5247) on testnet, 25 December 2026 |
+| A private transfer | [Sent](https://testnet.bscscan.com/tx/0x4f6587b3fdd32f3767a63bc9df634db8507bcb9bc0091c6e424a90f3b4d3c163) on testnet, 25 December 2026. The sender's balance fell by the right amount. The receiver's side was not opened |
+| A bill whose limits fall short | Refunds everyone. Run in tests only |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).

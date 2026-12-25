@@ -75,7 +75,7 @@ export async function connect(onStep?: (text: string) => void, id?: string): Pro
     const hash = await wallet.writeContract({ ...(request as object), gas } as never);
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (receipt.status !== 'success') throw new Error('The transaction failed. Nothing was moved.');
-    keepReceipt(me, hash, functionName, bill);
+    keepReceipt(me, hash, isAddressEqual(address, chip) ? functionName : `${functionName}:`, bill);
     changed();
     return receipt;
   }

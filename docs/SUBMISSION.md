@@ -25,6 +25,8 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 
 - [x] Run a whole bill between three accounts: [split](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [settled](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77)
 - [x] Decide a plan between three accounts: [compared](https://testnet.bscscan.com/tx/0xe39b91ad0810065549bdbbbd39b701a1bda21ad0844d5a0a514fcd4d73076dd5) and [confirmed](https://testnet.bscscan.com/tx/0xe55dfcaee6a3fc11de8921e5b213d3768a9e4014e985f036ab1a18eaa2f69491)
+- [x] Fill a pot from three accounts: [checked](https://testnet.bscscan.com/tx/0x8ceb2b3353b1cf60ccc3a4750e4755da916f34318af8ae56790f307ad4607075), [confirmed](https://testnet.bscscan.com/tx/0x397fd93bcefd3a4a0e0a656fe503a6834936f67a9ea97b0abe489d9ae2e31163) and [paid out](https://testnet.bscscan.com/tx/0xd6f86d42c9f7a25f307d1a00638fa1a673e5129a41de8f9e629cd3d887cc5247)
+- [x] Send a [private transfer](https://testnet.bscscan.com/tx/0x4f6587b3fdd32f3767a63bc9df634db8507bcb9bc0091c6e424a90f3b4d3c163)
 - [x] Create a plan, save a face and start a pot, so all contracts are live
 - [x] Upload the video and add the link to the README
 - [x] Publish the X post
