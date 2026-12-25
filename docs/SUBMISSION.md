@@ -19,7 +19,7 @@ BNB Privacy Hackathon on HackQuest, Zama track. Closes 15 January 2027, 23:59 UT
 | Confidentiality design | Nothing about a bill is decrypted in public, not even whether it was covered. Access list checked in public on the proof page |
 | Functionality | Plans, bills, pots, private photos, transfers, requests, records |
 | User experience | Plain words, works on phones, invite by link or QR |
-| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 33 contract tests. An audit comes first |
+| Mainnet readiness | No owner, no upgrade, fixed addresses, rescue path, 34 contract tests. An audit comes first |
 
 ## Before submitting
 

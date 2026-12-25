@@ -12,6 +12,8 @@ import { useApp } from '../lib/store.tsx';
 import { Button, QrCode, Secret } from '../ui/Bits.tsx';
 import { Face, FaceRow } from '../ui/Face.tsx';
 import { Icon, PLUS, Panel } from '../ui/Shell.tsx';
+import { TimePicker } from '../ui/TimePicker.tsx';
+import { timeRule } from '../lib/span.ts';
 
 const lib = () => import('../lib/pots.ts');
 const LEAST = 3, TRIES = 3, RESCUE = 3 * 86400;
@@ -42,7 +44,7 @@ export function Pots() {
 }
 
 const IDEAS = ['Birthday gift', 'Leaving gift', 'Wedding', 'New baby', 'Fundraiser'];
-const WINDOWS = [[86400, '1 day'], [604800, '1 week'], [2592000, '1 month'], [7776000, '3 months']] as const;
+const WINDOWS = [[600, '10 min'], [900, '15 min'], [1800, '30 min'], [86400, '1 day'], [604800, '1 week'], [2592000, '1 month'], [7776000, '3 months']] as const, LONGEST = 90 * 86400;
 export function NewPot() {
   const { api, run, busy, step } = useApp();
   const [title, setTitle] = useState(''), [payee, setPayee] = useState(''), [goal, setGoal] = useState(''), [time, setTime] = useState<number>(604800), [problem, setProblem] = useState('');
@@ -53,6 +55,7 @@ export function NewPot() {
     if (new TextEncoder().encode(name).length > 60) return setProblem('Use up to 60 characters for the name.');
     if (!/^0x[0-9a-fA-F]{40}$/.test(payee.trim())) return setProblem('Enter the full wallet address of the person who gets it.');
     if (cents === null || cents > MAX_TOTAL) return setProblem('Enter a goal up to $100,000, or leave it empty.');
+    if (!time) return setProblem(timeRule(LONGEST));
     const id = await run('newpot', async (onStep) => (await lib()).createPot(api.kit, { title: name, payee: payee.trim(), window: time, goal: cents }, onStep));
     if (id) { rememberPayee(payee.trim()); location.hash = `#pot-${id}`; }
   }
@@ -63,7 +66,7 @@ export function NewPot() {
         <div className="field"><label htmlFor="pot-title">What is it for?</label><input id="pot-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Leaving gift for Tobi" maxLength={60} autoComplete="off" /><div className="chips">{IDEAS.map((i) => <button key={i} type="button" onClick={() => setTitle(i)}>{i}</button>)}</div></div>
         <div className="field"><label htmlFor="pot-payee">Who gets it?</label><input id="pot-payee" value={payee} onChange={(e) => setPayee(e.target.value)} placeholder="Wallet address, 0x" spellCheck={false} autoComplete="off" /><div className="chips"><button type="button" onClick={() => setPayee(api.account)}>Me, to buy it</button>{known.map((a) => <button key={a} type="button" onClick={() => setPayee(a)}>{nameOf(a) || shorten(a)}</button>)}</div><small>Check it carefully. It cannot be changed later.</small></div>
         <div className="field"><label htmlFor="pot-goal">Goal, if there is one</label><input id="pot-goal" className="big-input" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="$0" inputMode="decimal" autoComplete="off" /><small>With a goal, it is all or nothing. Without one, they get whatever is collected.</small></div>
-        <fieldset><legend>Open for</legend><div className="chips times">{WINDOWS.map(([v, label]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)}>{label}</button>)}</div></fieldset>
+        <TimePicker legend="Open for" choices={WINDOWS} most={LONGEST} value={time} onChange={(t) => { setTime(t); setProblem(''); }} />
         {problem && <small className="problem" role="alert">{problem}</small>}
         <button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'newpot'}>{busy === 'newpot' ? step || 'Creating' : 'Create pot'}</button>
         {busy === 'newpot' && <small role="status">{isGuest() ? 'This can take a minute.' : 'Open your wallet if nothing appears.'}</small>}

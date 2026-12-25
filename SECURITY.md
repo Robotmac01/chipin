@@ -62,8 +62,8 @@ Reading a private amount needs Zama's network. On 24 December 2026 new values on
 
 ## Checks run
 
-- 33 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
-- Six people on one bill, inside Zama's per-transaction limits
+- 34 contract tests, including random splits against the plain rule, hostile tokens, forged invites and false proofs
+- Six people on one bill: exact shares, closed to each other, no seventh seat, and inside Zama's per-transaction limits
 - Solhint: no errors. `npm audit`: no known issues in the packages the site ships. The tools used to build and test have open advisories, mostly through `solc` and Hardhat. `solc` stays at 0.8.27 because the contract addresses depend on it
 - Slither on all four contracts. It could not read OpenZeppelin's EIP-712 name and version helpers. Its findings were reviewed and judged false alarms or intended behaviour. The most serious label, reentrancy in `Pots.give`, is blocked by `nonReentrant`. `Plans` holds no money and calls only Zama's own contracts
 

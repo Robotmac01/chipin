@@ -90,6 +90,23 @@ void describe('ChipIn split', () => {
     await assert.rejects(s.chip.write.payOut([1n, s.all]));
   });
 
+  void it('splits a full table of six, privately, and has no seat for a seventh', async () => {
+    const s = await setup(7);
+    const limits = [50, 10, 30, 15, 40, 20];
+    await s.create(cents(120));
+    for (const [i, l] of limits.entries()) await s.chipIn(i, cents(l));
+    await assert.rejects(s.chipIn(6, cents(25)));
+    await s.split();
+    assert.equal(await s.covered(), true);
+    for (const [i, share] of [25, 10, 25, 15, 25, 20].entries()) {
+      assert.equal(await s.mine(i, 'share'), cents(share));
+      for (const other of [...s.people.slice(0, 6), s.payee, s.outsider]) if (other !== s.people[i]) await assert.rejects(s.mine(i, 'share', other));
+    }
+    await s.chip.write.payOut([1n, s.all.slice(0, 6)]);
+    assert.equal(await s.balanceOf(s.payee), units(120));
+    for (const [i, share] of [25, 10, 25, 15, 25, 20].entries()) assert.equal(await s.balanceOf(s.people[i]), units(1000 - share));
+  });
+
   void it('matches the plain rule on random and edge bills', async () => {
     const cases: [number, number[]][] = [
       [cents(90), [cents(30), cents(30), cents(30)]],

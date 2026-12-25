@@ -31,7 +31,7 @@ A plan for three people was also decided: [created](https://testnet.bscscan.com/
 
 1. Open [the proof page](https://chipin.mobin-api.workers.dev/#proof). It reads the newest bill and shows who can open what.
 2. Open [the app](https://chipin.mobin-api.workers.dev/#app) and type a name. It makes a test account, covers the network fee and adds $500 in test dollars. No wallet needed, or use your own.
-3. Start a bill and open its link in two more browsers or private windows. Type a name in each and set a limit.
+3. Start a bill, choose 10 minutes, and open its link in two more browsers or private windows. Type a name in each and set a limit.
 4. Split it. The payee gets the exact total and each person gets their change, or everyone gets everything back. Neither waits for a decryption. Reading an amount does, so it can take longer when Zama's test network is behind.
 5. Open the proof page again. The limits and shares are still closed.
 
@@ -115,7 +115,7 @@ cd ../web && npm ci && npm test && npm run dev
 
 ## Tests
 
-33 contract tests: random splits against the plain rule, short bills that return every cent, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 51 site tests cover the split rule, records, balances known without Zama, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
+34 contract tests: random splits against the plain rule, short bills that return every cent, forged and copied invites, false proofs, tokens that block or call back, refunds, rescue, privacy of every value, and Zama's transaction limits. 51 site tests cover the split rule, records, balances known without Zama, a slow privacy network, alerts, backup, photo sealing, accounts without a wallet, and the limits of the fee wallet.
 
 ## Layout
 
