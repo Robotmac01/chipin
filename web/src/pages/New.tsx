@@ -7,7 +7,6 @@ import { isGuest } from '../lib/pass.ts';
 import { useApp } from '../lib/store.tsx';
 import { Items } from '../ui/Items.tsx';
 import { TimePicker } from '../ui/TimePicker.tsx';
-import { timeRule } from '../lib/span.ts';
 import { OCCASIONS } from './Home.tsx';
 import '../ui/helpers.css';
 import './board.css';
@@ -39,7 +38,6 @@ export function New({ occasion }: { occasion?: string }) {
     if (!name) return stop('title', 'Say what the bill is for.');
     if (new TextEncoder().encode(name).length > 60) return stop('title', 'Use up to 60 characters.');
     if (!/^0x[0-9a-fA-F]{40}$/.test(to)) return stop('payee', 'Enter a full wallet address, starting with 0x.');
-    if (!time) return stop('time', timeRule(LONGEST));
     const id = await run('create', (onStep) => api.create({ title: name, total, payee: to, window: time }, onStep));
     if (!id) return;
     if (other) rememberPayee(to);
@@ -66,7 +64,7 @@ export function New({ occasion }: { occasion?: string }) {
           </div>
         )}
       </fieldset>
-      <TimePicker legend="Time to join" choices={WINDOWS} most={LONGEST} value={time} onChange={setTime} problem={problem?.field === 'time'} />
+      <TimePicker legend="Time to join" choices={WINDOWS} most={LONGEST} value={time} onChange={setTime} />
       <button className="btn btn-main" disabled={busy === 'create'} aria-busy={busy === 'create'}>{busy === 'create' ? step || 'Creating' : 'Create bill'}</button>
       {busy === 'create' && <small role="status">{step === 'Confirm in your wallet' ? isGuest() ? 'Creating your bill.' : 'Open your wallet if nothing appears.' : 'This can take a minute or two the first time. Keep this page open.'}</small>}
     </form>
@@ -75,7 +73,6 @@ export function New({ occasion }: { occasion?: string }) {
       <h2>{title.trim() || 'Your bill'}</h2>
       <strong>{total ? format(total) : '$0'}</strong>
       <p>{total ? `${format(Math.round(total / 3))} each with 3 people, ${format(Math.round(total / 6))} with 6. Less for anyone who needs it.` : 'Three to six people can chip in.'}</p>
-      {time > 0 && <p>Closes {new Date(Date.now() + time * 1000).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>}
     </aside>
     </div>
   );

@@ -12,7 +12,6 @@ import { Button, QrCode } from '../ui/Bits.tsx';
 import { Face, FaceRow, useTable } from '../ui/Face.tsx';
 import { Icon, Panel } from '../ui/Shell.tsx';
 import { TimePicker } from '../ui/TimePicker.tsx';
-import { timeRule } from '../lib/span.ts';
 import './plans.css';
 
 const lib = () => import('../lib/plans.ts');
@@ -59,7 +58,6 @@ export function NewPlan() {
     if (listed.some((o) => size(o.name) > 40)) return setProblem('Keep each place under 40 characters.');
     if (listed.some((o) => o.price > MAX_TOTAL)) return setProblem('Prices go up to $100,000.');
     if (new Set(listed.map((o) => o.price)).size < listed.length) return setProblem('Give each place a different price.');
-    if (!time) return setProblem(timeRule(LONGEST));
     const id = await run('newplan', async (onStep) => (await lib()).createPlan(api.kit, { title: title.trim(), options: listed, window: time }, onStep));
     if (id) location.hash = `#plan-${id}`;
   }
@@ -71,7 +69,7 @@ export function NewPlan() {
           {rows.map((r, i) => <div key={i}><input aria-label={`Place ${i + 1}`} value={r.name} onChange={(e) => set(i, { name: e.target.value })} placeholder={['Somewhere simple', 'Somewhere nice', 'Somewhere special', 'One more'][i]} maxLength={40} autoComplete="off" /><input aria-label={`Price for one person at place ${i + 1}`} value={r.price} onChange={(e) => set(i, { price: e.target.value })} placeholder="$0" inputMode="decimal" autoComplete="off" />{rows.length > 2 && <button type="button" aria-label={`Remove place ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}><Icon d="M6 6l12 12M18 6 6 18" size={18} /></button>}</div>)}
           {rows.length < 4 && <button type="button" className="pill" onClick={() => setRows([...rows, { name: '', price: '' }])}>Add a place</button>}
         </fieldset>
-        <TimePicker legend="Answers close in" choices={WHEN} most={LONGEST} value={time} onChange={(t) => { setTime(t); setProblem(''); }} />
+        <TimePicker legend="Answers close in" choices={WHEN} most={LONGEST} value={time} onChange={setTime} />
         {problem && <small className="problem" role="alert">{problem}</small>}
         <button className="btn btn-main" disabled={Boolean(busy)} aria-busy={busy === 'newplan'}>{busy === 'newplan' ? step || 'Creating' : 'Create plan'}</button>
         <small>Places and prices are public. Budgets never are.</small>

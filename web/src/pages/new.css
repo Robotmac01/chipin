@@ -1,1 +1,1 @@
-.times { display: grid; grid-template-columns: repeat(4, 1fr); } .times button { padding-inline: 4px; } .own-time { margin-top: 4px; } .own-time > div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; } .own-time .chips { flex-wrap: nowrap; } .own-time .chips button { flex: 1; padding-inline: 6px; }
+.times { display: grid; grid-template-columns: repeat(4, 1fr); } .times button { padding-inline: 4px; }

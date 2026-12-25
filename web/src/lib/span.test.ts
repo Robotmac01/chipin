@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { span } from './span.ts';
+import { closes, fit, parts, whole, words } from './span.ts';
 
-const MONTH = 30 * 86400;
-test('takes any time the contracts accept, and nothing else', () => {
-  assert.equal(span('10', 60, MONTH), 600);
-  assert.equal(span(' 45 ', 60, MONTH), 2700);
-  assert.equal(span('2', 3600, MONTH), 7200);
-  assert.equal(span('30', 86400, MONTH), MONTH);
-  for (const [text, unit] of [['9', 60], ['31', 86400], ['0', 3600], ['', 60], ['1.5', 3600], ['-10', 60], ['ten', 60], ['999999', 60]] as const) assert.equal(span(text, unit, MONTH), 0, text);
+test('turns wheels into a time the contracts accept', () => {
+  const month = 30 * 86400;
+  assert.deepEqual(parts(95_400), [1, 2, 30]);
+  for (const s of [600, 2700, 86400, month]) assert.equal(whole(parts(s)), s);
+  assert.equal(fit(0, month), 600);
+  assert.equal(fit(month + 60, month), month);
+  assert.equal(words(95_400), '1 day 2 hours 30 minutes');
+  assert.equal(words(600), '10 minutes');
+  const noon = new Date(2026, 11, 25, 12).getTime();
+  assert.match(closes(600, noon), /^Today, /);
+  assert.match(closes(13 * 3600, noon), /^Tomorrow, /);
+  assert.doesNotMatch(closes(3 * 86400, noon), /^To/);
 });
