@@ -176,7 +176,7 @@ export function BillPage({ id }: { id: number }) {
     return (
       <>
         <h2>{enough ? 'Ready to split' : 'You are in'}</h2>
-        <p>{enough ? (canSplit ? 'Split now, or wait for more people. If the limits fall short, everyone gets their money back.' : 'The organiser can split it now. Anyone on the bill can once time is up.')
+        <p>{enough ? (canSplit ? `${late || b.people.length >= MAX_PEOPLE ? 'Everyone who can join has joined.' : 'Split now, or wait for more people.'} If the limits fall short, everyone gets their money back.` : 'The organiser can split it now. Anyone on the bill can once time is up.')
           : `Waiting for ${MIN_PEOPLE - b.people.length} more. A bill needs at least three people.`}</p>
         {enough && canSplit && <Button busy={busy === 'split'} onClick={split}>Split the bill</Button>}
         {!late && <details className="extra"><summary>Add to my limit</summary>{form('How much more?', 'Add')}</details>}
