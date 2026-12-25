@@ -17,11 +17,15 @@ Split the bill by what each person can afford. Everyone sets a secret limit, the
 
 The proof page asks Zama's access list, live, who may open each stored number.
 
-[Bill 1](https://chipin.mobin-api.workers.dev/#proof-1) ran from start to finish on the live site, by three test accounts without a wallet: [created](https://testnet.bscscan.com/tx/0x55e6e87ea23d109d1bee3e08d8ce26ac2c7221f30bb40c21a1f9f6b450c2e67a), then one sealed limit each, [first](https://testnet.bscscan.com/tx/0x49867de1bf3d3e869951ebc3573f46a0fc606eddcb621fc306b7ef529f1f6d08), [second](https://testnet.bscscan.com/tx/0xead748447b976d167e92c370feab2311e8ff273517edc717d4570fb1ab0f8807) and [third](https://testnet.bscscan.com/tx/0xb7794a1da4ff2c1e867395c778d43be017514e697e751fbd342d9c4ccb26554a). Then [the split ran on the encrypted limits](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [the bill settled](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77). [A plan](https://testnet.bscscan.com/tx/0x6c28a683c1182a4d1258bfddacba962764038e355cdcbb8f7fd9c521c5341126) and [a pot](https://testnet.bscscan.com/tx/0x358e2f4e5d9a16a5d06bf23dc672d6dfdb022d0b7a63c006c500ab0737947b73) followed.
+[Bill 1](https://chipin.mobin-api.workers.dev/#proof-1) ran from start to finish on the live site, by three test accounts without a wallet: [created](https://testnet.bscscan.com/tx/0x55e6e87ea23d109d1bee3e08d8ce26ac2c7221f30bb40c21a1f9f6b450c2e67a), then one sealed limit each, [first](https://testnet.bscscan.com/tx/0x49867de1bf3d3e869951ebc3573f46a0fc606eddcb621fc306b7ef529f1f6d08), [second](https://testnet.bscscan.com/tx/0xead748447b976d167e92c370feab2311e8ff273517edc717d4570fb1ab0f8807) and [third](https://testnet.bscscan.com/tx/0xb7794a1da4ff2c1e867395c778d43be017514e697e751fbd342d9c4ccb26554a). Then [the split ran on the encrypted limits](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [the bill settled](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77).
 
-| ![A bill, started](docs/images/start.jpg) | ![A bill with three sealed limits](docs/images/bill.jpg) | ![A plan with one sealed budget](docs/images/plan.jpg) |
+[Bill 2](https://chipin.mobin-api.workers.dev/#proof-2) was $60 between limits of $40, $10 and $30. After it settled, the person with the $30 limit opened their own share: $25.
+
+A plan for three people was also decided: [created](https://testnet.bscscan.com/tx/0x142d95f221cff035193c81c25a92e0de1217699e7cd1bc4a64d9d13aebe61591), then [compared while sealed](https://testnet.bscscan.com/tx/0xe39b91ad0810065549bdbbbd39b701a1bda21ad0844d5a0a514fcd4d73076dd5) and [confirmed with Zama's proof](https://testnet.bscscan.com/tx/0xe55dfcaee6a3fc11de8921e5b213d3768a9e4014e985f036ab1a18eaa2f69491). The budgets were $50, $25 and $40. All that became public about them is the answer: the $20 place suits everyone.
+
+| ![A bill, started](docs/images/start.jpg) | ![A bill with three sealed limits](docs/images/bill.jpg) | ![A plan, decided](docs/images/plan.jpg) |
 | --- | --- | --- |
-| A bill, started | Three limits, sealed | A plan |
+| A bill, started | Three limits, sealed | A plan, decided |
 
 ## For judges: five steps
 
@@ -93,7 +97,9 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Plans, Pots and Faces contracts | Live on BNB testnet since 24 December 2026, each put there by its first user |
 | Joining, sealing limits, budgets, gifts and names | Run on the live site by three test accounts |
 | A whole bill: split and payout, with nothing decrypted | [Split](https://testnet.bscscan.com/tx/0xcda45fae4645085d96ca3abc4897d51ef16e53f27f5cb334423e69ed8d71a8c0) and [settled](https://testnet.bscscan.com/tx/0x0a89461795d524011e92a1a6cbd77f8e5c9e5da4e03d1f04acbb2054cd8dcc77) on testnet, 24 December 2026 |
-| Plan decision and pot payout on testnet | Not finished yet. They wait for Zama's test network, see [SECURITY.md](SECURITY.md) |
+| Opening your own numbers | Works on the live site since 25 December 2026 |
+| A whole plan | [Compared](https://testnet.bscscan.com/tx/0xe39b91ad0810065549bdbbbd39b701a1bda21ad0844d5a0a514fcd4d73076dd5) and [confirmed](https://testnet.bscscan.com/tx/0xe55dfcaee6a3fc11de8921e5b213d3768a9e4014e985f036ab1a18eaa2f69491) on testnet, 25 December 2026 |
+| A pot's goal check and payout | A real pot is open and closes on 26 December 2026. Until then this has run in tests only |
 | Independent audit | None. Test money only |
 
 Known limits are in [SECURITY.md](SECURITY.md).
